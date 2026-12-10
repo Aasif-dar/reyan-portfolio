@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Tooling installed by the ui-ux-pro-max / design skills (CommonJS), not app code.
+    ".claude/**",
   ]),
 ]);
 

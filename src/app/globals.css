@@ -1,0 +1,414 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  Reyan portfolio: design tokens
+ *
+ *  Precedence: reference/SPEC.md (sampled from the reel) wins over
+ *  design-system/reyan-portfolio/MASTER.md, which in turn supplies only
+ *  what the reel cannot show (spacing, focus, states, breakpoints, z-index).
+ *  Every hex below was sampled from the reel. Do not adjust by eye.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+
+@theme {
+  /* ── Reference palette (SPEC §1.1) ─────────────────────────────────────── */
+  --color-ref-bg-top: #000202;
+  --color-ref-bg-50: #040c0a;
+  --color-ref-bg-bottom: #132320;
+  --color-ref-disc: #000000;
+  --color-ref-disc-rim: #212b2a;
+
+  --color-hero-1: #26ffc1;
+  --color-hero-2: #20d498;
+  --color-hero-3: #189c71;
+  --color-hero-4: #126449;
+  --color-hero-5: #0c3729;
+  --color-hero-6: #081e17;
+  --color-hero-sm-1: #1fffc6;
+  --color-hero-sm-2: #1ae4a1;
+  --color-hero-sm-3: #12a171;
+
+  --color-title-base: #15cb8e;
+  --color-title-mid: #29e8a8;
+  --color-title-shine: #4cffc4;
+
+  --color-mint: #14d997; /* @handle + "follow for more" */
+  --color-cta-ring: #16d897; /* CTA ring band */
+  --color-card-border: #4887e6; /* carousel card border core */
+  --color-card-glow: #0b1e3a; /* carousel card border falloff */
+
+  /* ── Fonts (SPEC §1.2) ─────────────────────────────────────────────────── */
+  --font-display: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+  --tracking-reel: -0.05em; /* Inter Tight body copy in the reel */
+
+  /* ── Motion curves (SPEC §1.5) ─────────────────────────────────────────── */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --animate-sheen: sheen-sweep 1s var(--ease-in-out-quart) both;
+  @keyframes sheen-sweep {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: var(--sheen-pos, 0%) 0;
+    }
+  }
+
+  /* ── Breakpoints (MASTER.md: 375 / 768 / 1024 / 1440) ──────────────────── */
+  --breakpoint-xs: 23.4375rem; /* 375px */
+  --breakpoint-md: 48rem; /* 768px */
+  --breakpoint-lg: 64rem; /* 1024px */
+  --breakpoint-xl: 90rem; /* 1440px */
+}
+
+/* shadcn/ui semantic tokens → Tailwind colours. Single dark theme. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-display);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+:root {
+  color-scheme: dark;
+
+  /* shadcn semantic colours, mapped to reference values */
+  --background: #000202; /* ref bg-top */
+  --foreground: #ffffff; /* ref text */
+  --card: #000000; /* ref disc */
+  --card-foreground: #ffffff;
+  --popover: #040c0a; /* ref bg-50 */
+  --popover-foreground: #ffffff;
+  --primary: #14d997; /* ref mint */
+  --primary-foreground: #000202;
+  --secondary: #0e1a18; /* ref bg-83 */
+  --secondary-foreground: #ffffff;
+  --muted: #081212; /* ref bg-67 */
+  --muted-foreground: #a7b3b0; /* skill-derived (not in reel): 9.9:1 on bg-top */
+  --accent: #0e1a18;
+  --accent-foreground: #ffffff;
+  --destructive: #f87171; /* skill-derived: ≥4.5:1 on dark */
+  --border: rgb(255 255 255 / 0.08); /* MASTER.md */
+  --input: rgb(255 255 255 / 0.12);
+  --ring: #14d997; /* focus ring = mint, 11:1 on bg-top */
+  --radius: 0.5rem; /* MASTER.md buttons/inputs: 8px */
+
+  /* Gradients (SPEC §1.3, §1.4) */
+  --gradient-page: radial-gradient(
+    70% 69% at 31% 175%,
+    #182825 110%,
+    #152522 120%,
+    #11201d 130%,
+    #0f1c1a 140%,
+    #0b1816 150%,
+    #081310 160%,
+    #050f0d 170%,
+    #020a08 180%,
+    #010705 200%,
+    #000403 210%,
+    #000201 220%,
+    #000000 240%
+  );
+  --gradient-disc: linear-gradient(
+    180deg,
+    #000000 0%,
+    #000000 55%,
+    #000404 65%,
+    #010907 71%,
+    #050e0d 77%,
+    #081212 83%,
+    #0d1a1a 89%,
+    #121f1f 94%
+  );
+  --gradient-hero: linear-gradient(
+    180deg,
+    #26ffc1 5%,
+    #20d498 28%,
+    #189c71 50%,
+    #126449 70%,
+    #0c3729 88%,
+    #081e17 100%
+  );
+  --gradient-hero-sm: linear-gradient(180deg, #1fffc6 0%, #1ae4a1 45%, #12a171 100%);
+  /* Title sheen over a 200%-wide box. At rest (position 0%) the visible half
+     ramps base → shine at the right end. Animating position 100% → 0% sweeps the
+     band left → right. The band leans ≈ 30° from vertical, further left at the
+     top (measured on DESIGNS f_028–f_029 and READY f_121), hence 62deg. */
+  --gradient-title: linear-gradient(
+    62deg,
+    #15cb8e 0%,
+    #15cb8e 30%,
+    #29e8a8 40%,
+    #4cffc4 48%,
+    #4cffc4 52%,
+    #29e8a8 59%,
+    #15cb8e 68%,
+    #15cb8e 100%
+  );
+
+  /* Type sizes as % of the 16:9 stage height (SPEC §2–6). They resolve inside .stage.
+     Display sizes = measured cap height ÷ Anton's cap height (0.859 em), then
+     checked against 1280×720 screenshots of the site. */
+  --display-squeeze: 0.63; /* default; words override it (GradientHeading `squeeze`) */
+  --fs-portfolio: 71.5cqh; /* cap 61.4% H */
+  --fs-name: 21.65cqh; /* cap 18.6% H */
+  --fs-role: 13.27cqh; /* cap 11.4% H */
+  --fs-designs: 52.8cqh; /* cap 45.8% H */
+  --fs-reels-title: 22.58cqh; /* cap 19.4% H */
+  --fs-commercial-title: 22cqh; /* cap 19.2% H */
+  --fs-ready: 47.85cqh; /* cap 41.1% H */
+  --fs-to: 48cqh; /* cap 41.7% H */
+  /* Inter Tight (cap 0.728 em) */
+  --fs-greeting: 8.4cqh;
+  --fs-skill: 6.2cqh; /* medium weight in the reel */
+  --fs-cta-line: 9cqh;
+  --fs-cta-with: 8.5cqh;
+  --fs-handle: 6cqh; /* medium weight */
+  --fs-follow: 6cqh; /* medium weight */
+
+  /* Spacing (MASTER.md, 4/8 rhythm) */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+
+  /* Interaction timing (MASTER.md: hover/state 150–300ms) */
+  --dur-hover: 200ms;
+  --dur-state: 250ms;
+
+  /* Layering (MASTER.md z-index scale) */
+  --z-content: 10;
+  --z-nav: 40;
+  --z-overlay: 50;
+  --z-modal: 100;
+  --z-skip: 1000;
+
+  --nav-height: 3.5rem;
+}
+
+/* ── Stage: every section reproduces one 16:9 reel frame ─────────────────── */
+
+@utility stage-section {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  overflow: clip;
+  background: var(--color-ref-bg-top) var(--gradient-page);
+}
+
+@utility stage {
+  position: relative;
+  width: min(100%, calc(100svh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  container: stage / size;
+}
+
+/*
+ * The page gradient locked to the 16:9 frame (SPEC §1.3), not to the viewport,
+ * so the frame matches the reel on any screen shape. It sits inside .stage and
+ * overflows it by a viewport on every side, so it also fills letterbox bars.
+ * cqw/cqh are the frame's units.
+ */
+@utility stage-backdrop {
+  position: absolute;
+  z-index: -2;
+  left: -100vw;
+  top: -100vh;
+  width: calc(100cqw + 200vw);
+  height: calc(100cqh + 200vh);
+  pointer-events: none;
+  background: var(--color-ref-bg-top)
+    radial-gradient(
+      70cqw 69cqh at calc(100vw + 31cqw) calc(100vh + 175cqh),
+      #182825 110%,
+      #152522 120%,
+      #11201d 130%,
+      #0f1c1a 140%,
+      #0b1816 150%,
+      #081310 160%,
+      #050f0d 170%,
+      #020a08 180%,
+      #010705 200%,
+      #000403 210%,
+      #000201 220%,
+      #000000 240%
+    );
+}
+
+/* The big dark porthole behind every scene (SPEC §1.3) */
+@utility stage-disc {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 112.5cqh;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 9999px;
+  border: 0.2cqh solid var(--color-ref-disc-rim);
+  background: var(--gradient-disc);
+  pointer-events: none;
+}
+
+/* ── Headline treatments (SPEC §1.4) ────────────────────────────────────── */
+
+/* Anton compressed horizontally, cap-height box */
+@utility display-squeeze {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  text-transform: uppercase;
+  text-box: trim-both cap alphabetic;
+  transform: scaleX(var(--display-squeeze));
+}
+
+@utility ink-hero {
+  background-image:
+    radial-gradient(circle, rgb(0 0 0 / 0.1) 0.1cqh, transparent 0.16cqh),
+    radial-gradient(circle, rgb(0 0 0 / 0.1) 0.1cqh, transparent 0.16cqh),
+    var(--gradient-hero);
+  background-size:
+    0.56cqh 0.56cqh,
+    0.56cqh 0.56cqh,
+    100% 100%;
+  background-position:
+    0 0,
+    0.28cqh 0.28cqh,
+    0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility ink-hero-sm {
+  background-image:
+    radial-gradient(circle, rgb(0 0 0 / 0.1) 0.1cqh, transparent 0.16cqh),
+    radial-gradient(circle, rgb(0 0 0 / 0.1) 0.1cqh, transparent 0.16cqh),
+    var(--gradient-hero-sm);
+  background-size:
+    0.56cqh 0.56cqh,
+    0.56cqh 0.56cqh,
+    100% 100%;
+  background-position:
+    0 0,
+    0.28cqh 0.28cqh,
+    0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility ink-sheen {
+  background-image: var(--gradient-title);
+  background-size: 200% 100%;
+  background-position: var(--sheen-pos, 0%) 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Thin light rim along letter edges */
+@utility ink-bevel {
+  -webkit-text-stroke: 0.15cqh rgb(190 255 235 / 0.4);
+}
+
+/* The reel's body copy: Inter Tight set tight, cap-height box (SPEC §1.2) */
+@utility reel-text {
+  display: inline-block;
+  font-family: var(--font-sans);
+  letter-spacing: var(--tracking-reel);
+  line-height: 1;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+}
+
+/*
+ * Browsers without text-box trimming: pull each line up so its cap top still
+ * lands where `top` puts it. Offsets come from the fonts' vertical metrics at
+ * line-height 1 (Anton 2409/−674 of 2048 upm, cap 1760; Inter Tight 1984/−494,
+ * cap 1490).
+ */
+@supports not (text-box: trim-both cap alphabetic) {
+  .display-squeeze {
+    margin-top: -0.064em;
+  }
+  .reel-text {
+    margin-top: -0.136em;
+  }
+}
+
+/* ── Base ──────────────────────────────────────────────────────────────── */
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    background: var(--background);
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  ::selection {
+    background: var(--color-mint);
+    color: var(--background);
+  }
+  /* MASTER.md: visible 2–4px focus ring, ≥3:1 against adjacent colours */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  a,
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+/* MASTER.md + SPEC: respect reduced motion. Animations jump to their end state. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
