@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { site, type SectionId } from "@/data/site";
@@ -16,6 +18,8 @@ import { cn } from "@/lib/utils";
  *   (https://21st.dev/@solaceui/components/navbar-section-2), restyled to
  *   the reel's tokens.
  * - A mint pill follows the scene on screen (scroll spy on the Film's anchors).
+ *   On the /reels and /commercial pages it marks that gallery, and the links
+ *   lead back to the home page's sections.
  */
 
 const LINKS = site.nav.filter((link) => link.id !== "home");
@@ -23,8 +27,14 @@ const SECTION_IDS = site.nav.map((link) => link.id);
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 
-/** The section crossing the middle of the viewport. */
-function useActiveSection(): SectionId {
+/** Gallery pages and the home section each one belongs to. */
+const PAGE_SECTION: Partial<Record<string, SectionId>> = {
+  "/reels": "reels",
+  "/commercial": "commercial",
+};
+
+/** The section crossing the middle of the viewport (home page only). */
+function useActiveSection(pathname: string): SectionId {
   const [active, setActive] = useState<SectionId>("home");
 
   useEffect(() => {
@@ -43,13 +53,17 @@ function useActiveSection(): SectionId {
     );
     sections.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [pathname]);
 
-  return active;
+  return PAGE_SECTION[pathname] ?? active;
 }
 
 export function Navbar() {
-  const active = useActiveSection();
+  const pathname = usePathname();
+  const onHome = pathname === "/";
+  const active = useActiveSection(pathname);
+  // In-page anchors on the home page; full links from the gallery pages.
+  const hrefFor = (id: SectionId) => (onHome ? `#${id}` : `/#${id}`);
   const [menuOpen, setMenuOpen] = useState(false);
   const [hasFocus, setHasFocus] = useState(false);
   const menuId = useId();
@@ -83,25 +97,25 @@ export function Navbar() {
         <Fillet side="right" />
 
         <nav aria-label="Primary" className="flex h-(--nav-height) items-center gap-1 px-3">
-          <a
-            href="#home"
+          <Link
+            href={onHome ? "#home" : "/"}
             onClick={() => setMenuOpen(false)}
             className="mr-auto inline-flex h-11 items-center rounded-md px-2"
           >
-            <span className="sr-only">{site.name}, back to top</span>
+            <span className="sr-only">{onHome ? `${site.name}, back to top` : `${site.name}, home`}</span>
             {/* Anton at 63% width, as in the reel. The squeeze is a transform and
                 doesn't shrink layout, so the outer box carries the measured width:
                 REYAN is about 1.4em once squeezed. Re-measure if the name changes. */}
             <span aria-hidden className="inline-block w-[1.45em] text-[1.75rem]">
               <span className="display-squeeze ink-sheen origin-left">{site.name}</span>
             </span>
-          </a>
+          </Link>
 
           <ul className="hidden items-center gap-1 md:flex">
             {LINKS.map((link) => (
               <li key={link.id}>
                 <NavItem
-                  href={`#${link.id}`}
+                  href={hrefFor(link.id)}
                   label={link.label}
                   current={active === link.id}
                   pillId="nav-pill-desktop"
@@ -137,7 +151,7 @@ export function Navbar() {
                 {LINKS.map((link) => (
                   <li key={link.id}>
                     <NavItem
-                      href={`#${link.id}`}
+                      href={hrefFor(link.id)}
                       label={link.label}
                       current={active === link.id}
                       pillId="nav-pill-mobile"
@@ -171,7 +185,7 @@ function NavItem({
   block?: boolean;
 }) {
   return (
-    <a
+    <Link
       href={href}
       onClick={onNavigate}
       aria-current={current ? "location" : undefined}
@@ -191,7 +205,7 @@ function NavItem({
         />
       )}
       {label}
-    </a>
+    </Link>
   );
 }
 

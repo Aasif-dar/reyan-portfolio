@@ -2,9 +2,10 @@
 
 import { motion, useTransform } from "framer-motion";
 import { site } from "@/data/site";
-import { featuredReels } from "@/data/reels";
+import { reels, sceneReels } from "@/data/reels";
 import { GradientHeading } from "@/components/shared/GradientHeading";
 import { VideoCard } from "@/components/shared/VideoCard";
+import { ViewAllCard } from "@/components/shared/ViewAllCard";
 import { crossfade, sweep, useArrived, useFilm, useInRange } from "@/components/shared/Film";
 import { STOP, distanceToStops, leg } from "@/lib/timeline";
 import { cn } from "@/lib/utils";
@@ -13,11 +14,16 @@ import { cn } from "@/lib/utils";
  * Scene 3: Reels (SPEC §4, frame f_061).
  * Entering: the whole scene drops in from above (videos first), fading from
  * 30% to full. Leaving: pushed left as COMMERCIAL enters from the right.
- * The three videos play muted on a loop while the scene is on screen.
+ * Four reels play muted on a loop while the scene is on screen; the fifth card
+ * opens /reels, which lists every reel.
  */
 
-/** Left edges of the three 9:16 frames, % of the frame width. */
-const SLOTS = ["11.3%", "39.8%", "68.8%"];
+/** Five 9:16 frames in a row: width and gap in % of the frame width. */
+const CARD_W = 17.4;
+const GAP = 1.6;
+const ROW_LEFT = (100 - 5 * CARD_W - 4 * GAP) / 2;
+const slot = (index: number) => ({ left: `${ROW_LEFT + index * (CARD_W + GAP)}%`, top: "28%", width: `${CARD_W}%` });
+const moreReels = reels.filter((reel) => !sceneReels.includes(reel));
 
 export function Reels() {
   const { progress, reducedMotion, openVideo } = useFilm();
@@ -52,15 +58,24 @@ export function Reels() {
         </GradientHeading>
       </div>
 
-      {featuredReels.map((video, index) => (
+      {sceneReels.map((video, index) => (
         <VideoCard
           key={video.id}
           video={video}
           playing={onScreen && !reducedMotion}
           onOpen={openVideo}
-          style={{ left: SLOTS[index], top: "27.2%", width: "20.3%" }}
+          style={slot(index)}
         />
       ))}
+
+      <ViewAllCard
+        href="/reels"
+        label={site.sections.reels.allLabel}
+        more={moreReels}
+        previews={sceneReels}
+        aspect="9:16"
+        style={slot(sceneReels.length)}
+      />
     </motion.section>
   );
 }

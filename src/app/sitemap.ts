@@ -9,5 +9,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 1,
     },
+    {
+      url: `${site.url}/reels`,
+      lastModified: site.updatedAt,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${site.url}/commercial`,
+      lastModified: site.updatedAt,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
   ];
 }

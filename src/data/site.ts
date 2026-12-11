@@ -1,12 +1,12 @@
 import type { ImageAsset, Placeholder } from "./types";
 
 /**
- * Site-wide copy. Text and order follow the reel (reference/SPEC.md).
- * The reel shows another creator ("GAUTAM", @motionbygautam); every value
- * marked `placeholder` must be replaced with Reyan's real details.
+ * Site-wide copy. The opening scenes follow the reel (reference/SPEC.md); the
+ * rest comes from Reyan's CV. Every value marked `placeholder` must be
+ * replaced with Reyan's real details.
  */
 
-export type SectionId = "home" | "designs" | "reels" | "commercial" | "contact";
+export type SectionId = "home" | "featured" | "reels" | "commercial" | "services" | "experience" | "contact";
 
 export type NavLink = { id: SectionId; label: string };
 
@@ -26,14 +26,16 @@ export type SiteConfig = {
     /** Rendered in the display face, upper case. */
     displayName: string;
     role: string;
-    /** Revealed one by one in a 2×2 grid, in this order. */
+    /** Revealed one by one in a 2×2 grid, in this order. Keep each to one short word. */
     skills: string[];
     photo: Placeholder<ImageAsset>;
   };
   sections: {
-    designs: { title: string };
-    reels: { title: string };
-    commercial: { title: string };
+    featured: { title: string };
+    reels: { title: string; allLabel: string; pageIntro: string };
+    commercial: { title: string; allLabel: string; pageIntro: string };
+    services: { title: string; intro: string };
+    experience: { title: string; intro: string };
   };
   cta: {
     titleLeft: string;
@@ -51,21 +53,23 @@ export const site: SiteConfig = {
   fullName: "Reyan Reyaz",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   description:
-    "Reyan Reyaz is a video editor and motion designer: short-form reels, commercial edits, motion graphics and poster design.",
-  updatedAt: "2026-12-10",
+    "Reyan Reyaz is a video editor: short-form reels, commercial edits, motion graphics and colour grading for brands including Volkswagen, Jeep and Citroën.",
+  updatedAt: "2026-12-11",
   nav: [
     { id: "home", label: "Home" },
-    { id: "designs", label: "Designs" },
+    { id: "featured", label: "Featured" },
     { id: "reels", label: "Reels" },
     { id: "commercial", label: "Commercial" },
+    { id: "services", label: "Services" },
+    { id: "experience", label: "Experience" },
     { id: "contact", label: "Contact" },
   ],
   hero: {
     headline: "Portfolio",
     greeting: "Hello i’m",
     displayName: "Reyan",
-    role: "Visual Designer",
-    skills: ["Editing", "Designing", "Motion", "Branding"],
+    role: "Video Editor",
+    skills: ["Editing", "Motion", "Grading", "Sound"],
     photo: {
       placeholder: true,
       src: "/images/hero-cutout.png",
@@ -75,9 +79,27 @@ export const site: SiteConfig = {
     },
   },
   sections: {
-    designs: { title: "Designs" },
-    reels: { title: "Reels Edits" },
-    commercial: { title: "Commercial Editing" },
+    featured: { title: "Featured" },
+    reels: {
+      title: "Reels Edits",
+      allLabel: "View all reels",
+      pageIntro: "Short-form edits for brands and creators. Tap any reel to watch it with sound.",
+    },
+    commercial: {
+      title: "Commercial Editing",
+      allLabel: "View all commercials",
+      pageIntro: "Brand films, showreels and event edits. Tap any film to watch it with sound.",
+    },
+    services: {
+      title: "My Services",
+      intro:
+        "From the first cut to the final grade, I edit videos that grab attention, build interest and turn viewers into customers.",
+    },
+    experience: {
+      title: "Experience",
+      intro:
+        "A year of professional editing: short-form content, motion graphics and commercial video for brands and agencies.",
+    },
   },
   cta: {
     titleLeft: "Ready",

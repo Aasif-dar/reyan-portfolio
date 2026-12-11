@@ -24,13 +24,13 @@ const interTight = Inter_Tight({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.fullName}, Video Editor & Visual Designer`,
+    default: `${site.fullName}, ${site.hero.role}`,
     template: `%s · ${site.fullName}`,
   },
   description: site.description,
   openGraph: {
     type: "website",
-    title: `${site.fullName}, Video Editor & Visual Designer`,
+    title: `${site.fullName}, ${site.hero.role}`,
     description: site.description,
     url: "/",
   },
@@ -53,7 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <SmoothScroll>
           <Navbar />
-          {/* The reel ends on the CTA, so there is no footer. */}
+          {/* The home page ends on the CTA, as the reel does, so there is no footer. */}
           <main id="main">{children}</main>
         </SmoothScroll>
       </body>

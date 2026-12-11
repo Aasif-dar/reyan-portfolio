@@ -1,14 +1,16 @@
 import type { VideoItem } from "./types";
 
 /**
- * Vertical (9:16) edits for the "REELS EDITS" scene (SPEC §4).
- *
- * The reel shows three, so the scene plays the FIRST THREE below. Reorder the
- * list to change which ones appear. The rest stay here as Reyan's catalogue.
+ * Vertical (9:16) edits, in the order they appear on the site:
+ * - the first 10 turn in the FEATURED ring (3D carousel),
+ * - the next 4 play in the REELS EDITS scene, next to a "view all" card,
+ * - all of them are listed on /reels.
+ * Reorder the list to change what appears where.
  *
  * Source: Reyan's shared Drive folder
  * https://drive.google.com/drive/folders/1o4vTTDN-c7OMQp0yI1qv4QhrowbYXk84
- * Each file must stay shared as "Anyone with the link".
+ * Each file must stay shared as "Anyone with the link". The site streams them
+ * through app/api/video.
  */
 
 const drive = (id: string, title: string): VideoItem => ({
@@ -19,12 +21,9 @@ const drive = (id: string, title: string): VideoItem => ({
 });
 
 export const reels: VideoItem[] = [
-  // Shown in the scene, left to right.
   drive("1UVPkAB7RPf9Yn2gm1JTz7DeHz_ljioGW", "Chinar Trailer"),
   drive("17pIwoHvOUZAqwTIC-QSnQNvHMScXb5of", "Namda"),
   drive("1moRh4NF9_j2tev1w61KAfpQZZLt8qRbG", "Mango AI Reviews"),
-
-  // Catalogue.
   drive("1Uusij5vZJ7u4wM3bAvO_pO6I1UiibX0t", "Chinar"),
   drive("1-5pfUUxcVSG67MHy3yd-hNKZe-kM5OuE", "Oasis Ascend, Digital Marketing Ad"),
   drive("1UWLK5Plr1NksKtzyQmaYRuyoekE1hr-Q", "Dr Junaid, Liposuction"),
@@ -42,5 +41,8 @@ export const reels: VideoItem[] = [
   drive("1oYYlY1fNCaUYghqllvwcyEC5vIJfKjKf", "Zuhoor"),
 ];
 
-/** The three reels the scene shows (SPEC §4). */
-export const featuredReels = reels.slice(0, 3);
+/** The 10 reels on the FEATURED ring. */
+export const featuredReels = reels.slice(0, 10);
+
+/** The 4 reels playing in the REELS EDITS scene. */
+export const sceneReels = reels.slice(10, 14);

@@ -17,9 +17,9 @@ export function isFileSource(source: VideoSource): source is Extract<VideoSource
 
 /**
  * Player URL for a video source:
- * - Drive and MP4: the file itself, for a <video> element. Drive's direct
- *   download host streams with byte ranges, and `confirm=t` skips the
- *   virus-scan page Drive shows for files over 100 MB.
+ * - Drive: the site's own stream (app/api/video), because Drive refuses to
+ *   play its files inside other websites.
+ * - MP4: the file itself, for a <video> element.
  * - YouTube and Vimeo: an iframe embed.
  */
 export function videoUrl(source: VideoSource, opts: EmbedOptions = {}): string {
@@ -28,7 +28,7 @@ export function videoUrl(source: VideoSource, opts: EmbedOptions = {}): string {
 
   switch (source.kind) {
     case "drive":
-      return `https://drive.usercontent.google.com/download?id=${source.id}&export=download&confirm=t`;
+      return `/api/video/${source.id}`;
     case "youtube": {
       const params = new URLSearchParams({
         autoplay: flag(autoplay),
@@ -62,12 +62,14 @@ export function videoUrl(source: VideoSource, opts: EmbedOptions = {}): string {
 
 /**
  * Poster still provided by the host, when there is one. Drive serves a frame
- * of any shared video at the requested width. Vimeo needs its API, so none.
+ * of any shared video at the requested width, but refuses requests that come
+ * from another website, so load it through next/image (see lib/poster.ts),
+ * which fetches it server-side. Vimeo needs its API, so none.
  */
 export function hostPosterUrl(source: VideoSource, width = 720): string | null {
   switch (source.kind) {
     case "drive":
-      return `https://drive.google.com/thumbnail?id=${source.id}&sz=w${width}`;
+      return `https://lh3.googleusercontent.com/d/${source.id}=w${width}`;
     case "youtube":
       return `https://i.ytimg.com/vi/${source.id}/hqdefault.jpg`;
     default:

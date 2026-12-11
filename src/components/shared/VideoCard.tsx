@@ -4,7 +4,8 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Play } from "lucide-react";
 import type { VideoItem } from "@/data/types";
-import { cn, hostPosterUrl, isFileSource, videoUrl } from "@/lib/utils";
+import { posterAttr, posterSource } from "@/lib/poster";
+import { cn, isFileSource, videoUrl } from "@/lib/utils";
 
 export type VideoCardProps = {
   video: VideoItem;
@@ -39,7 +40,7 @@ export function VideoCard({ video, playing, onOpen, className, style }: VideoCar
   }, [playing, loaded]);
 
   const vertical = video.aspect === "9:16";
-  const poster = video.poster?.src ?? hostPosterUrl(video.source, vertical ? 480 : 960) ?? undefined;
+  const still = isFileSource(video.source) ? null : posterSource(video);
 
   return (
     <button
@@ -57,18 +58,19 @@ export function VideoCard({ video, playing, onOpen, className, style }: VideoCar
         <video
           ref={videoRef}
           src={loaded ? videoUrl(video.source) : undefined}
-          poster={poster}
+          poster={posterAttr(video, vertical ? 384 : 640)}
           muted
           loop
           playsInline
-          preload={loaded ? "auto" : "none"}
+          // Streams as it plays; "auto" would pull whole files through the site.
+          preload={loaded ? "metadata" : "none"}
           aria-hidden
           tabIndex={-1}
           className="size-full object-cover transition-[filter] duration-(--dur-hover) group-hover:brightness-110"
         />
-      ) : poster ? (
+      ) : still ? (
         <Image
-          src={poster}
+          src={still}
           alt=""
           fill
           sizes={vertical ? "21vw" : "43vw"}

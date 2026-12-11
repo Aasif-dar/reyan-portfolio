@@ -41,8 +41,10 @@ import { VideoModal } from "./VideoModal";
  * - When scrolling stops between two stops, the page settles on one of them,
  *   so a scene never rests half-way through a transition. One wheel flick,
  *   one key press or one swipe moves one scene.
- * - Invisible anchor blocks (#home, #designs …) sit at the stops, so in-page
+ * - Invisible anchor blocks (#home, #featured …) sit at the stops, so in-page
  *   links and the navbar's scroll spy keep working.
+ * - Past the last scene the stage scrolls away and the page scrolls normally;
+ *   coming back up into the film settles on its last scene.
  */
 
 /** Moving less than this from a stop (in stops) snaps back to it. */
@@ -133,7 +135,7 @@ function subscribeReducedMotion(onChange: () => void) {
 }
 
 /** prefers-reduced-motion that renders `false` on the server and during hydration. */
-function useReducedMotionPreference(): boolean {
+export function useReducedMotionPreference(): boolean {
   return useSyncExternalStore(
     subscribeReducedMotion,
     () => window.matchMedia(REDUCED_QUERY).matches,
@@ -151,7 +153,10 @@ export function Film({ children }: { children: ReactNode }) {
   const stepProbeRef = useRef<HTMLDivElement>(null);
   /** Document offset of the track, and the height of one stop (100svh), in px. */
   const metrics = useRef({ top: 0, step: 1 });
-  /** The stop the scroll last rested on. Snapping moves away from it by whole stops. */
+  /**
+   * The stop the scroll last rested on. Snapping moves away from it by whole
+   * stops. LAST_STOP + 1 means "below the film".
+   */
   const restingStop = useRef(0);
 
   // Scroll position → progress, in stops.
@@ -167,10 +172,15 @@ export function Film({ children }: { children: ReactNode }) {
     };
     const update = () => {
       const { top, step } = metrics.current;
-      const u = Math.min(LAST_STOP, Math.max(0, (window.scrollY - top) / step));
+      const raw = (window.scrollY - top) / step;
+      const u = Math.min(LAST_STOP, Math.max(0, raw));
       progress.set(u);
-      const nearest = Math.round(u);
-      if (Math.abs(u - nearest) < 0.003) restingStop.current = nearest;
+      if (raw > LAST_STOP + 0.02) {
+        restingStop.current = LAST_STOP + 1;
+      } else {
+        const nearest = Math.round(u);
+        if (Math.abs(u - nearest) < 0.003) restingStop.current = nearest;
+      }
     };
     const onResize = () => {
       measure();
@@ -178,7 +188,8 @@ export function Film({ children }: { children: ReactNode }) {
     };
 
     onResize();
-    restingStop.current = Math.round(progress.get());
+    const start = (window.scrollY - metrics.current.top) / metrics.current.step;
+    restingStop.current = start > LAST_STOP + 0.02 ? LAST_STOP + 1 : Math.round(progress.get());
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", onResize);
     return () => {
@@ -213,16 +224,28 @@ export function Film({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!lenis) return;
 
-    /** The stop to settle on, given where the scroll is heading (in stops). */
-    const targetFor = (u: number) => {
+    /**
+     * The stop to settle on, given where the scroll is heading (in stops), or
+     * null to leave the scroll where it is.
+     */
+    const targetFor = (u: number): number | null => {
       const from = restingStop.current;
+      if (u < 0) return null;
+      if (u > LAST_STOP) {
+        // Below the film the page scrolls freely, but a flick from an earlier
+        // scene that overshoots the last one settles on it.
+        return from < LAST_STOP && u < LAST_STOP + 0.5 ? LAST_STOP : null;
+      }
       const nearest = Math.round(u);
       if (Math.abs(u - from) < NUDGE) return from;
       if (u > from) return Math.min(LAST_STOP, Math.max(from + 1, nearest));
       return Math.max(0, Math.min(from - 1, nearest));
     };
     const toStops = (scroll: number) => (scroll - metrics.current.top) / metrics.current.step;
-    const inTrack = (u: number) => u > -0.5 && u < LAST_STOP + 0.5;
+    const settle = (u: number) => {
+      const target = targetFor(u);
+      if (target !== null && Math.abs(u - target) > 0.002) scrollToStop(target);
+    };
 
     let wheelTimer = 0;
     let nativeTimer = 0;
@@ -232,21 +255,12 @@ export function Film({ children }: { children: ReactNode }) {
     const onVirtualScroll = ({ event }: { event: Event }) => {
       if (event.type !== "wheel") return;
       window.clearTimeout(wheelTimer);
-      wheelTimer = window.setTimeout(() => {
-        const u = toStops(lenis.targetScroll);
-        if (!inTrack(u)) return;
-        const target = targetFor(u);
-        if (Math.abs(u - target) > 0.002) scrollToStop(target);
-      }, WHEEL_IDLE);
+      wheelTimer = window.setTimeout(() => settle(toStops(lenis.targetScroll)), WHEEL_IDLE);
     };
 
     // Touch, keyboard and scrollbar: settle once the native scroll has stopped.
     const settleNative = () => {
-      if (touching) return;
-      const u = toStops(window.scrollY);
-      if (!inTrack(u)) return;
-      const target = targetFor(u);
-      if (Math.abs(u - target) > 0.002) scrollToStop(target);
+      if (!touching) settle(toStops(window.scrollY));
     };
     const onScroll = () => {
       if (lenis.isScrolling === "smooth") return;

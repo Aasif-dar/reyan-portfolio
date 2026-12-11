@@ -1,25 +1,39 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useTransform } from "framer-motion";
+import { useRef } from "react";
+import { motion, useInView } from "framer-motion";
 import { site } from "@/data/site";
 import { GradientHeading } from "@/components/shared/GradientHeading";
-import { build, useArrived, useFilm } from "@/components/shared/Film";
-import { EASE, STOP, clamp01 } from "@/lib/timeline";
+import { build, useReducedMotionPreference } from "@/components/shared/Film";
+import { EASE } from "@/lib/timeline";
 
 /*
- * Scene 5: CTA (SPEC §6, frame f_121). It builds once the empty background
- * has been reached, with the reel's timings (t = 0 is 24.5 s in the reel).
+ * Closing scene: CTA (SPEC §6, frame f_121), on its own 16:9 stage at the end
+ * of the page. It builds with the reel's timings (t = 0 is 24.5 s in the reel)
+ * once most of the frame is on screen.
  * Layers, back to front: READY and TO, the ring, the photo, the text lines.
  */
 
 export function Cta() {
-  const { cta } = site;
-  const { progress, reducedMotion } = useFilm();
-  const arrived = useArrived(STOP.cta);
+  const sectionRef = useRef<HTMLElement>(null);
+  const arrived = useInView(sectionRef, { once: true, amount: 0.6 });
+  const reducedMotion = useReducedMotionPreference();
 
-  // Shown over the second half of the scroll from Commercial (the empty background before it).
-  const opacity = useTransform(progress, (u) => clamp01((u - STOP.commercial - 0.5) / 0.5));
+  return (
+    <section ref={sectionRef} id="contact" aria-labelledby="cta-title" className="stage-section">
+      <div className="stage">
+        <div aria-hidden className="stage-backdrop" />
+        <div aria-hidden className="stage-disc" />
+        {/* Remount when the preference resolves, so builds start in their final state. */}
+        <CtaFrame key={reducedMotion ? "reduced" : "full"} arrived={arrived} reducedMotion={reducedMotion} />
+      </div>
+    </section>
+  );
+}
+
+function CtaFrame({ arrived, reducedMotion }: { arrived: boolean; reducedMotion: boolean }) {
+  const { cta } = site;
 
   const fade = (delay: number, duration = 0.4) =>
     build(arrived, reducedMotion, { opacity: 0 }, { opacity: 1 }, { delay, duration, ease: EASE.outCubic });
@@ -30,12 +44,7 @@ export function Cta() {
   const followWords = cta.follow.split(" ");
 
   return (
-    <motion.section
-      aria-labelledby="cta-title"
-      data-stop={STOP.cta}
-      className="absolute inset-0"
-      style={{ opacity }}
-    >
+    <div className="absolute inset-0 overflow-clip">
       <h2 id="cta-title" className="sr-only">
         {cta.titleLeft} to {cta.line.toLowerCase()}? Follow {cta.handle.label} for more.
       </h2>
@@ -136,6 +145,6 @@ export function Cta() {
           </motion.span>
         ))}
       </p>
-    </motion.section>
+    </div>
   );
 }

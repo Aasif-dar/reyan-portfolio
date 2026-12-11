@@ -1,40 +1,40 @@
 /**
- * The site plays the reel (reference/SPEC.md) as a scroll-driven film.
+ * The opening of the site plays the reel (reference/SPEC.md) as a
+ * scroll-driven film.
  *
- * The page scrolls through six "stops", one viewport apart. At a stop a scene
+ * The page scrolls through five "stops", one viewport apart. At a stop a scene
  * is at rest, exactly as in the reel's settled frame. Between two stops the
  * reel's scene change plays, scrubbed by the scroll position. Each scene's own
- * build (fades, the shine sweep, the CTA ring) plays in time, with the reel's
- * timings, the first time the scene is reached. Scrolling settles on the
- * nearest stop (see Film).
+ * build (fades, the shine sweep) plays in time, with the reel's timings, the
+ * first time the scene is reached. Scrolling settles on the nearest stop (see
+ * Film). After the last stop the page scrolls on normally into Services,
+ * Experience and the closing CTA.
  */
 
 export const STOP = {
   hero: 0,
-  designs: 1, // DESIGNS title, carousel peeking at the top
-  carousel: 2, // camera has panned to the 3D poster ring
+  featured: 1, // FEATURED title, the reel ring peeking at the top
+  carousel: 2, // camera has panned to the 3D reel ring
   reels: 3,
   commercial: 4,
-  cta: 5,
 } as const;
 
-export const LAST_STOP = STOP.cta;
+export const LAST_STOP = STOP.commercial;
 
 /** Anchor targets for in-page links, with the stops they cover. */
 export const ANCHORS = [
   { id: "home", from: STOP.hero, to: STOP.hero },
-  { id: "designs", from: STOP.designs, to: STOP.carousel },
+  { id: "featured", from: STOP.featured, to: STOP.carousel },
   { id: "reels", from: STOP.reels, to: STOP.reels },
   { id: "commercial", from: STOP.commercial, to: STOP.commercial },
-  { id: "contact", from: STOP.cta, to: STOP.cta },
 ] as const;
 
 /**
- * DESIGNS camera pan, as a fraction of the frame height. At the title stop
+ * FEATURED camera pan, as a fraction of the frame height. At the title stop
  * the ring's lowest card edge sits at 14–17% H (f_028–f_033), and at rest it
  * sits at 89.3% H, so the camera travels ≈ 73% H.
  */
-export const DESIGNS_PAN = 0.73;
+export const FEATURED_PAN = 0.73;
 
 /** How close (in stops) the scroll must come to a stop to count as arrived. */
 export const ARRIVE_DISTANCE = 0.12;

@@ -5,31 +5,34 @@ import { site } from "@/data/site";
 import { commercials } from "@/data/commercials";
 import { GradientHeading } from "@/components/shared/GradientHeading";
 import { VideoCard } from "@/components/shared/VideoCard";
+import { ViewAllCard } from "@/components/shared/ViewAllCard";
 import { crossfade, sweep, useArrived, useFilm, useInRange } from "@/components/shared/Film";
-import { STOP, clamp01, distanceToStops, leg } from "@/lib/timeline";
+import { STOP, distanceToStops, leg } from "@/lib/timeline";
 import { cn } from "@/lib/utils";
 
 /*
- * Scene 4: Commercial (SPEC §5, frame f_085).
+ * Scene 4: Commercial (SPEC §5, frame f_085), the film's last scene.
  * Entering: pushed in from the right as REELS leaves left (17.75–18.25 s).
- * Leaving: the whole scene fades to the empty background (23.0–24.0 s), over
- * the first half of the scroll to the CTA.
+ * Two films play muted on a loop; the third card opens /commercial, which
+ * lists them all. Leaving: the stage scrolls up and away into Services.
  */
 
-/** Left edges of the two 16:9 frames, % of the frame width. */
-const SLOTS = ["7.8%", "52.4%"];
+/** Two 16:9 frames and a view-all card, in % of the frame width. */
+const VIDEO_W = 37;
+const TILE_W = 16;
+const GAP = 2;
+const ROW_LEFT = (100 - 2 * VIDEO_W - TILE_W - 2 * GAP) / 2;
+const TOP = "35.8%";
+const shown = commercials.slice(0, 2);
+const more = commercials.slice(2);
 
 export function Commercial() {
   const { progress, reducedMotion, openVideo } = useFilm();
   const arrived = useArrived(STOP.commercial);
-  const onScreen = useInRange(STOP.reels + 0.02, STOP.commercial + 0.5);
+  const onScreen = useInRange(STOP.reels + 0.02, STOP.commercial + 1);
 
   const x = useTransform(progress, (u) => (reducedMotion ? "0%" : `${(1 - leg(u, STOP.reels)) * 100}%`));
-  const opacity = useTransform(progress, (u) =>
-    reducedMotion
-      ? crossfade(distanceToStops(u, STOP.commercial))
-      : 1 - clamp01((u - STOP.commercial) / 0.5),
-  );
+  const opacity = useTransform(progress, (u) => (reducedMotion ? crossfade(distanceToStops(u, STOP.commercial)) : 1));
 
   const titleSweep = sweep(arrived, reducedMotion);
 
@@ -53,15 +56,31 @@ export function Commercial() {
         </GradientHeading>
       </div>
 
-      {commercials.slice(0, 2).map((video, index) => (
+      {shown.map((video, index) => (
         <VideoCard
           key={video.id}
           video={video}
           playing={onScreen && !reducedMotion}
           onOpen={openVideo}
-          style={{ left: SLOTS[index], top: "35.8%", width: "42.9%" }}
+          style={{ left: `${ROW_LEFT + index * (VIDEO_W + GAP)}%`, top: TOP, width: `${VIDEO_W}%` }}
         />
       ))}
+
+      {/* As tall as the films: a 16:9 frame 37% of the width wide is 37% of the height tall. */}
+      <ViewAllCard
+        href="/commercial"
+        label={site.sections.commercial.allLabel}
+        more={more}
+        previews={shown}
+        aspect="16:9"
+        className="aspect-auto"
+        style={{
+          left: `${ROW_LEFT + 2 * (VIDEO_W + GAP)}%`,
+          top: TOP,
+          width: `${TILE_W}%`,
+          height: `${VIDEO_W}%`,
+        }}
+      />
     </motion.section>
   );
 }

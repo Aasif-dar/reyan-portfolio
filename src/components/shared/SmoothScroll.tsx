@@ -8,7 +8,7 @@ import { MotionConfig, useReducedMotion } from "framer-motion";
 const SMOOTH: LenisOptions = {
   lerp: 0.1,
   smoothWheel: true,
-  // Lenis handles in-page anchor links (#designs, #reels …) itself.
+  // Lenis handles in-page anchor links (#featured, #reels …) itself.
   anchors: true,
 };
 

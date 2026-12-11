@@ -3,7 +3,8 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import type { VideoItem } from "@/data/types";
-import { cn, hostPosterUrl, isFileSource, videoUrl } from "@/lib/utils";
+import { posterAttr } from "@/lib/poster";
+import { cn, isFileSource, videoUrl } from "@/lib/utils";
 
 export type VideoModalProps = {
   /** The video to play. `null` keeps the modal closed. */
@@ -58,7 +59,7 @@ export function VideoModal({ video, onClose }: VideoModalProps) {
             <video
               key={video.id}
               src={videoUrl(video.source)}
-              poster={video.poster?.src ?? hostPosterUrl(video.source, vertical ? 720 : 1280) ?? undefined}
+              poster={posterAttr(video, vertical ? 540 : 1080)}
               controls
               autoPlay
               playsInline

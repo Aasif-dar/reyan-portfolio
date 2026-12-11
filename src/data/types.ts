@@ -33,12 +33,5 @@ export type VideoItem = {
   poster?: ImageAsset;
 };
 
-export type DesignPoster = {
-  id: string;
-  title: string;
-  /** Posters in the reel are portrait, about 4:5. */
-  image: ImageAsset;
-};
-
 /** Marks content that still has to be supplied by the client. */
 export type Placeholder<T> = T & { placeholder?: true };

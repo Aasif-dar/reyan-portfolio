@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { motion, useTransform } from "framer-motion";
+import type { CSSProperties } from "react";
 import { site } from "@/data/site";
 import { GradientHeading } from "@/components/shared/GradientHeading";
 import { build, crossfade, useArrived, useFilm } from "@/components/shared/Film";
@@ -11,7 +12,9 @@ import { EASE, STOP, distanceToStops, leg } from "@/lib/timeline";
  * Scene 1: Hero (SPEC §2, settled frame f_024).
  * Positions are % of the 16:9 frame and sizes are % of its height (cqh). Text
  * boxes are trimmed to cap height, so `top` is the cap top measured in the reel.
- * Leaving: pushed down out of the frame as DESIGNS drops in (6.0–6.75 s).
+ * Opening: PORTFOLIO rises letter by letter out of its baseline, then a wave of
+ * light runs through it (see IntroWord). The rest builds with the reel's timings.
+ * Leaving: pushed down out of the frame as FEATURED drops in (6.0–6.75 s).
  */
 
 /** Skills grid: two columns, baselines at 85.1% and 93.3% (cap tops 4.5% higher). */
@@ -52,12 +55,7 @@ export function Hero() {
         {hero.headline}: {site.fullName}, {hero.role}
       </h1>
 
-      {/* PORTFOLIO fades in place while brightening from dark green (0.75–2.0 s). */}
-      <motion.div aria-hidden className="absolute" style={{ left: "4.06%", top: "4.85%" }} {...fadeIn(0.75, true)}>
-        <GradientHeading as="p" variant="hero" squeeze={0.59} className="text-(length:--fs-portfolio)">
-          {hero.headline}
-        </GradientHeading>
-      </motion.div>
+      <IntroWord text={hero.headline} play={arrived} reducedMotion={reducedMotion} />
 
       {/* Cut-out photo: rises from below the frame (0.25–0.75 s), then drifts up to rest by 6 s. */}
       {!hero.photo.placeholder && (
@@ -121,5 +119,85 @@ export function Hero() {
         ))}
       </ul>
     </motion.section>
+  );
+}
+
+/** Seconds before the first letter of PORTFOLIO starts to rise (the iris opens first). */
+const INTRO_DELAY = 0.3;
+const LETTER_STAGGER = 0.07;
+const LETTER_RISE = 1.15;
+/** The light wave starts once the last letter has nearly landed, and moves 0.06 s per letter. */
+const WAVE_STEP = 0.06;
+
+/** One letter's filter keyframe timing: sharpen while rising, then flash as the light wave passes. */
+function letterTiming(index: number, count: number) {
+  const start = INTRO_DELAY + index * LETTER_STAGGER;
+  const sharp = start + LETTER_RISE * 0.6;
+  const peak = INTRO_DELAY + (count - 1) * LETTER_STAGGER + 0.8 + index * WAVE_STEP;
+  const end = peak + 0.5;
+  const total = end - start;
+  return { start, total, times: [0, (sharp - start) / total, (peak - start) / total, 1] };
+}
+
+/**
+ * PORTFOLIO's opening. Each letter rises out of the baseline, from blurred to
+ * sharp, one after another; the whole word settles from a slight zoom; then a
+ * wave of light runs through the letters left to right. Every letter carries
+ * the word's vertical gradient on its own cap-height box, so the split word
+ * looks exactly like the whole one.
+ */
+function IntroWord({ text, play, reducedMotion }: { text: string; play: boolean; reducedMotion: boolean }) {
+  const letters = Array.from(text);
+
+  return (
+    <motion.div
+      aria-hidden
+      className="absolute origin-[0%_100%]"
+      style={{ left: "4.06%", top: "4.85%" }}
+      {...build(play, reducedMotion, { scale: 1.06 }, { scale: 1 }, { delay: INTRO_DELAY, duration: 2.6, ease: EASE.outExpo })}
+    >
+      <p
+        className="display-squeeze origin-left text-(length:--fs-portfolio)"
+        style={{ "--display-squeeze": 0.59 } as CSSProperties}
+      >
+        {letters.map((letter, index) => {
+          const timing = letterTiming(index, letters.length);
+          return (
+            // The mask clips only the bottom edge (the baseline): letters rise out of it.
+            <span key={index} className="inline-block [clip-path:inset(-40%_-20%_0_-20%)]">
+              <motion.span
+                className="ink-hero ink-bevel inline-block [text-box:trim-both_cap_alphabetic]"
+                initial={reducedMotion ? false : { y: "112%", opacity: 0, filter: "blur(1.2cqh) brightness(1)" }}
+                animate={
+                  play || reducedMotion
+                    ? {
+                        y: "0%",
+                        opacity: 1,
+                        filter: [
+                          "blur(1.2cqh) brightness(1)",
+                          "blur(0cqh) brightness(1)",
+                          "blur(0cqh) brightness(1.75)",
+                          "blur(0cqh) brightness(1)",
+                        ],
+                      }
+                    : undefined
+                }
+                transition={
+                  reducedMotion
+                    ? { duration: 0 }
+                    : {
+                        y: { delay: timing.start, duration: LETTER_RISE, ease: EASE.outExpo },
+                        opacity: { delay: timing.start, duration: 0.5, ease: EASE.outCubic },
+                        filter: { delay: timing.start, duration: timing.total, times: timing.times, ease: "easeInOut" },
+                      }
+                }
+              >
+                {letter}
+              </motion.span>
+            </span>
+          );
+        })}
+      </p>
+    </motion.div>
   );
 }
