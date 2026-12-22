@@ -2,7 +2,7 @@
 
 import { motion, useTransform } from "framer-motion";
 import { site } from "@/data/site";
-import { commercials } from "@/data/commercials";
+import type { VideoItem } from "@/data/types";
 import { GradientHeading } from "@/components/shared/GradientHeading";
 import { VideoCard } from "@/components/shared/VideoCard";
 import { ViewAllCard } from "@/components/shared/ViewAllCard";
@@ -23,13 +23,15 @@ const TILE_W = 16;
 const GAP = 2;
 const ROW_LEFT = (100 - 2 * VIDEO_W - TILE_W - 2 * GAP) / 2;
 const TOP = "35.8%";
-const shown = commercials.slice(0, 2);
-const more = commercials.slice(2);
-
-export function Commercial() {
+/** Tall screens: the films stacked full width (90% wide, so 50.6cqw tall), the card below them. */
+const TALL_SLOTS = ["tall:top-[22%]!", "tall:top-[calc(22%+54.6cqw)]!"];
+/** `commercials`: featured first; the first two play here. */
+export function Commercial({ commercials }: { commercials: VideoItem[] }) {
+  const shown = commercials.slice(0, 2);
+  const more = commercials.slice(2);
   const { progress, reducedMotion, openVideo } = useFilm();
   const arrived = useArrived(STOP.commercial);
-  const onScreen = useInRange(STOP.reels + 0.02, STOP.commercial + 1);
+  const onScreen = useInRange(STOP.commercial - 0.6, STOP.commercial + 1);
 
   const x = useTransform(progress, (u) => (reducedMotion ? "0%" : `${(1 - leg(u, STOP.reels)) * 100}%`));
   const opacity = useTransform(progress, (u) => (reducedMotion ? crossfade(distanceToStops(u, STOP.commercial)) : 1));
@@ -40,16 +42,16 @@ export function Commercial() {
     <motion.section
       aria-labelledby="commercial-title"
       data-stop={STOP.commercial}
-      className="absolute inset-0"
+      className="absolute inset-0 will-change-transform"
       style={{ x, opacity }}
     >
-      <div className="absolute" style={{ left: "17.8%", top: "8.75%" }}>
+      <div className="absolute tall:left-1/2! tall:top-[13%]! tall:-translate-x-1/2" style={{ left: "17.8%", top: "8.75%" }}>
         <GradientHeading
           id="commercial-title"
           as="h2"
           variant="sheen"
           squeeze={0.616}
-          className={cn("text-(length:--fs-commercial-title)", titleSweep.className)}
+          className={cn("text-(length:--fs-commercial-title) tall:origin-center", titleSweep.className)}
           style={titleSweep.style}
         >
           {site.sections.commercial.title}
@@ -62,6 +64,7 @@ export function Commercial() {
           video={video}
           playing={onScreen && !reducedMotion}
           onOpen={openVideo}
+          className={cn("tall:left-[5%]! tall:w-[90%]!", TALL_SLOTS[index])}
           style={{ left: `${ROW_LEFT + index * (VIDEO_W + GAP)}%`, top: TOP, width: `${VIDEO_W}%` }}
         />
       ))}
@@ -73,7 +76,7 @@ export function Commercial() {
         more={more}
         previews={shown}
         aspect="16:9"
-        className="aspect-auto"
+        className="aspect-auto tall:top-[calc(22%+109.2cqw)]! tall:left-[5%]! tall:h-[20cqw]! tall:w-[90%]!"
         style={{
           left: `${ROW_LEFT + 2 * (VIDEO_W + GAP)}%`,
           top: TOP,

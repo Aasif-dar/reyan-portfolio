@@ -11,6 +11,8 @@ export type ImageAsset = {
   alt: string;
   width: number;
   height: number;
+  /** Tiny blurred preview (a data: URL) shown while the image loads. */
+  blur?: string;
 };
 
 export type VideoSource =
@@ -31,6 +33,47 @@ export type VideoItem = {
   aspect: VideoAspect;
   /** Still shown before playback. Optional: Drive and YouTube provide one. */
   poster?: ImageAsset;
+  /** Reels: shown on the FEATURED ring. Commercials: shown first in the scene. */
+  featured?: boolean;
+};
+
+export type Client = {
+  id: string;
+  name: string;
+  /** e.g. "Automotive". */
+  industry?: string;
+  /** What Reyan made for them, e.g. "Launch reels and dealership ads". */
+  work?: string;
+  logo?: ImageAsset;
+};
+
+export type Poster = {
+  id: string;
+  title: string;
+  client?: string;
+  image: ImageAsset;
+};
+
+/** A 3D modelling / render piece. */
+export type ModelWork = {
+  id: string;
+  title: string;
+  /** e.g. "Blender · Cycles". */
+  tools?: string;
+  description?: string;
+  /** First one is the cover. */
+  renders: ImageAsset[];
+  /** Optional turntable video, by link like the reels. */
+  turntable?: VideoSource;
+};
+
+/** Everything the admin manages. Lists are in display order. */
+export type Content = {
+  reels: VideoItem[];
+  commercials: VideoItem[];
+  clients: Client[];
+  posters: Poster[];
+  models: ModelWork[];
 };
 
 /** Marks content that still has to be supplied by the client. */

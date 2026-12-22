@@ -2,7 +2,7 @@
 
 import { motion, useTransform } from "framer-motion";
 import { site } from "@/data/site";
-import { reels, sceneReels } from "@/data/reels";
+import type { VideoItem } from "@/data/types";
 import { GradientHeading } from "@/components/shared/GradientHeading";
 import { VideoCard } from "@/components/shared/VideoCard";
 import { ViewAllCard } from "@/components/shared/ViewAllCard";
@@ -23,12 +23,19 @@ const CARD_W = 17.4;
 const GAP = 1.6;
 const ROW_LEFT = (100 - 5 * CARD_W - 4 * GAP) / 2;
 const slot = (index: number) => ({ left: `${ROW_LEFT + index * (CARD_W + GAP)}%`, top: "28%", width: `${CARD_W}%` });
-const moreReels = reels.filter((reel) => !sceneReels.includes(reel));
-
-export function Reels() {
+/** Tall screens: three cards a row (30% wide, so 53.3cqw tall), the second row centred. */
+const TALL_SLOTS = [
+  "tall:left-[2%]! tall:top-[25%]! tall:w-[30%]!",
+  "tall:left-[35%]! tall:top-[25%]! tall:w-[30%]!",
+  "tall:left-[68%]! tall:top-[25%]! tall:w-[30%]!",
+  "tall:left-[18.5%]! tall:top-[calc(25%+56.3cqw)]! tall:w-[30%]!",
+  "tall:left-[51.5%]! tall:top-[calc(25%+56.3cqw)]! tall:w-[30%]!",
+];
+/** `scene`: the four reels playing here. `more`: every other reel, counted on the view-all card. */
+export function Reels({ scene: sceneReels, more: moreReels }: { scene: VideoItem[]; more: VideoItem[] }) {
   const { progress, reducedMotion, openVideo } = useFilm();
   const arrived = useArrived(STOP.reels);
-  const onScreen = useInRange(STOP.reels - 0.98, STOP.reels + 0.98);
+  const onScreen = useInRange(STOP.reels - 0.6, STOP.reels + 0.6);
 
   const x = useTransform(progress, (u) => (reducedMotion ? "0%" : `${-leg(u, STOP.reels) * 100}%`));
   const y = useTransform(progress, (u) => (reducedMotion ? "0%" : `${(leg(u, STOP.carousel) - 1) * 100}%`));
@@ -42,16 +49,16 @@ export function Reels() {
     <motion.section
       aria-labelledby="reels-title"
       data-stop={STOP.reels}
-      className="absolute inset-0"
+      className="absolute inset-0 will-change-transform"
       style={{ x, y, opacity }}
     >
-      <div className="absolute" style={{ left: "29.9%", top: "3.4%" }}>
+      <div className="absolute tall:left-1/2! tall:top-[13%]! tall:-translate-x-1/2" style={{ left: "29.9%", top: "3.4%" }}>
         <GradientHeading
           id="reels-title"
           as="h2"
           variant="sheen"
           squeeze={0.612}
-          className={cn("text-(length:--fs-reels-title)", titleSweep.className)}
+          className={cn("text-(length:--fs-reels-title) tall:origin-center", titleSweep.className)}
           style={titleSweep.style}
         >
           {site.sections.reels.title}
@@ -64,6 +71,7 @@ export function Reels() {
           video={video}
           playing={onScreen && !reducedMotion}
           onOpen={openVideo}
+          className={TALL_SLOTS[index]}
           style={slot(index)}
         />
       ))}
@@ -74,6 +82,7 @@ export function Reels() {
         more={moreReels}
         previews={sceneReels}
         aspect="9:16"
+        className={TALL_SLOTS[sceneReels.length]}
         style={slot(sceneReels.length)}
       />
     </motion.section>

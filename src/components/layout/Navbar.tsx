@@ -58,7 +58,8 @@ function useActiveSection(pathname: string): SectionId {
   return PAGE_SECTION[pathname] ?? active;
 }
 
-export function Navbar() {
+/** `hide`: sections with nothing to show yet (e.g. no posters uploaded). */
+export function Navbar({ hide = [] }: { hide?: SectionId[] }) {
   const pathname = usePathname();
   const onHome = pathname === "/";
   const active = useActiveSection(pathname);
@@ -76,6 +77,10 @@ export function Navbar() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
+
+  // The admin has its own header.
+  if (pathname.startsWith("/admin")) return null;
+  const links = LINKS.filter((link) => !hide.includes(link.id));
 
   const shown = menuOpen || hasFocus;
 
@@ -112,7 +117,7 @@ export function Navbar() {
           </Link>
 
           <ul className="hidden items-center gap-1 md:flex">
-            {LINKS.map((link) => (
+            {links.map((link) => (
               <li key={link.id}>
                 <NavItem
                   href={hrefFor(link.id)}
@@ -148,7 +153,7 @@ export function Navbar() {
               className="overflow-hidden md:hidden"
             >
               <ul className="grid gap-1 border-t border-white/8 p-3">
-                {LINKS.map((link) => (
+                {links.map((link) => (
                   <li key={link.id}>
                     <NavItem
                       href={hrefFor(link.id)}

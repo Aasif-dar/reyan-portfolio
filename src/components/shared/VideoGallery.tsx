@@ -108,7 +108,7 @@ function GalleryCard({
           )}
           {previewing && isFileSource(video.source) && (
             <video
-              src={videoUrl(video.source)}
+              src={videoUrl(video.source, { width: 720 })}
               muted
               loop
               autoPlay

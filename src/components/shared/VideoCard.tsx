@@ -23,10 +23,22 @@ export type VideoCardProps = {
  * The file is fetched only once the scene first comes on screen, and it
  * pauses whenever the scene leaves.
  */
-export function VideoCard({ video, playing, onOpen, className, style }: VideoCardProps) {
+export function VideoCard({ video, playing: wanted, onOpen, className, style }: VideoCardProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [loaded, setLoaded] = useState(playing);
+  // The film's progress stops at its last scene, so also require the card to be in the viewport:
+  // otherwise videos keep decoding while the visitor reads the sections below.
+  const [visible, setVisible] = useState(false);
+  const playing = wanted && visible;
+  const [loaded, setLoaded] = useState(false);
   if (playing && !loaded) setLoaded(true);
+
+  useEffect(() => {
+    const element = videoRef.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.15 });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const element = videoRef.current;
@@ -57,7 +69,7 @@ export function VideoCard({ video, playing, onOpen, className, style }: VideoCar
       {isFileSource(video.source) ? (
         <video
           ref={videoRef}
-          src={loaded ? videoUrl(video.source) : undefined}
+          src={loaded ? videoUrl(video.source, { width: 720 }) : undefined}
           poster={posterAttr(video, vertical ? 384 : 640)}
           muted
           loop
@@ -81,7 +93,7 @@ export function VideoCard({ video, playing, onOpen, className, style }: VideoCar
       {/* Play cue: only on hover or keyboard focus, so the frame matches the reel at rest. */}
       <span
         aria-hidden
-        className="absolute top-1/2 left-1/2 grid size-[max(2.75rem,9cqh)] -translate-1/2 place-items-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur-sm transition-opacity duration-(--dur-hover) group-hover:opacity-100 group-focus-visible:opacity-100"
+        className="absolute top-1/2 left-1/2 grid size-[max(2.75rem,calc(9*var(--h)))] -translate-1/2 place-items-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur-sm transition-opacity duration-(--dur-hover) group-hover:opacity-100 group-focus-visible:opacity-100"
       >
         <Play className="size-1/2 translate-x-[6%] fill-current" />
       </span>

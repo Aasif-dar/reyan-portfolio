@@ -24,6 +24,13 @@ const SKILL_SLOTS = [
   { left: "66.9%", top: "88.8%" },
   { left: "79.8%", top: "88.8%" },
 ];
+/** Tall screens: the same grid under VIDEO EDITOR, below the photo's shoulders. */
+const TALL_SKILL_SLOTS = [
+  "tall:left-[56%]! tall:top-[78%]!",
+  "tall:left-[77%]! tall:top-[78%]!",
+  "tall:left-[56%]! tall:top-[82.5%]!",
+  "tall:left-[77%]! tall:top-[82.5%]!",
+];
 
 export function Hero() {
   const { hero } = site;
@@ -48,7 +55,7 @@ export function Hero() {
     <motion.section
       aria-labelledby="hero-title"
       data-stop={STOP.hero}
-      className="absolute inset-0"
+      className="absolute inset-0 will-change-transform"
       style={{ y, opacity }}
     >
       <h1 id="hero-title" className="sr-only">
@@ -76,29 +83,32 @@ export function Hero() {
             width={hero.photo.width}
             height={hero.photo.height}
             priority
-            sizes="34vw"
-            className="absolute h-auto grayscale"
-            style={{ left: "31.6%", top: "14.4%", width: "33.2%" }}
+            sizes="(max-aspect-ratio: 4/5) 120vw, 50vw"
+            // Square-ish cut-out: anchored below the frame bottom (runs off it, like the reel), head at x ≈ 47%.
+            // The fade hides where the photo is cut at the waist.
+            // Tall screens: wider than the screen, standing behind the bottom of PORTFOLIO.
+            className="absolute h-auto grayscale [mask-image:linear-gradient(to_bottom,black_78%,transparent)] tall:bottom-[14%]! tall:left-[-10%]! tall:w-[120%]!"
+            style={{ left: "20.4%", bottom: "-6%", width: "50%" }}
           />
         </motion.div>
       )}
 
       <motion.p
         aria-hidden
-        className="reel-text absolute text-(length:--fs-greeting) text-white"
+        className="reel-text absolute text-(length:--fs-greeting) text-white tall:top-[69.5%]!"
         style={{ left: "5.1%", top: "66.2%" }}
         {...fadeIn(2.0)}
       >
         {hero.greeting}
       </motion.p>
 
-      <motion.div aria-hidden className="absolute" style={{ left: "5.2%", top: "74.7%" }} {...fadeIn(2.75, true)}>
+      <motion.div aria-hidden className="absolute tall:top-[74%]!" style={{ left: "5.2%", top: "74.7%" }} {...fadeIn(2.75, true)}>
         <GradientHeading as="p" variant="hero-sm" squeeze={0.59} className="text-(length:--fs-name)">
           {hero.displayName}
         </GradientHeading>
       </motion.div>
 
-      <motion.div aria-hidden className="absolute" style={{ left: "66.6%", top: "65.4%" }} {...fadeIn(3.5)}>
+      <motion.div aria-hidden className="absolute tall:left-[55.6%]! tall:top-[72.5%]!" style={{ left: "66.6%", top: "65.4%" }} {...fadeIn(3.5)}>
         <GradientHeading as="p" variant="hero-sm" squeeze={0.606} className="text-(length:--fs-role)">
           {hero.role}
         </GradientHeading>
@@ -109,7 +119,7 @@ export function Hero() {
         {hero.skills.slice(0, 4).map((skill, index) => (
           <motion.li
             key={skill}
-            className="reel-text absolute text-(length:--fs-skill) font-medium tracking-[-0.04em] text-white"
+            className={`reel-text absolute text-(length:--fs-skill) font-medium tracking-[-0.04em] text-white ${TALL_SKILL_SLOTS[index]}`}
             style={SKILL_SLOTS[index]}
             {...fadeIn(4.25 + index * 0.5)}
           >
@@ -152,7 +162,7 @@ function IntroWord({ text, play, reducedMotion }: { text: string; play: boolean;
   return (
     <motion.div
       aria-hidden
-      className="absolute origin-[0%_100%]"
+      className="absolute origin-[0%_100%] tall:top-[17%]!"
       style={{ left: "4.06%", top: "4.85%" }}
       {...build(play, reducedMotion, { scale: 1.06 }, { scale: 1 }, { delay: INTRO_DELAY, duration: 2.6, ease: EASE.outExpo })}
     >

@@ -341,7 +341,7 @@ export function Film({ children }: { children: ReactNode }) {
         ))}
 
         <div className="sticky top-0 grid h-svh place-items-center overflow-clip">
-          <div className="stage" onFocusCapture={onFocusCapture}>
+          <div className="stage film-stage" onFocusCapture={onFocusCapture}>
             <div aria-hidden className="stage-backdrop" />
             {/* The reel's frame: scenes slide in and out through its edges.
                 The preference for reduced motion is only known after hydration; the
@@ -378,7 +378,7 @@ function Disc({ reducedMotion }: { reducedMotion: boolean }) {
       />
       <motion.div
         aria-hidden
-        className="pointer-events-none absolute top-1/2 left-1/2 -z-1 aspect-square w-[150cqh] -translate-1/2 rounded-full border-[0.2cqh] border-ref-disc-rim"
+        className="pointer-events-none absolute top-1/2 left-1/2 -z-1 aspect-square w-[calc(150*var(--h))] -translate-1/2 rounded-full border-[length:calc(0.2*var(--h))] border-ref-disc-rim"
         initial={{ scale: 1, opacity: 1 }}
         animate={{ scale: 1.6, opacity: 0 }}
         transition={reducedMotion ? { duration: 0 } : iris}

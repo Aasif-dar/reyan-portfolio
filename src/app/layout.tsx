@@ -3,8 +3,10 @@ import { Anton, Inter_Tight } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import { site } from "@/data/site";
+import { ContactDock } from "@/components/shared/ContactDock";
 import { SmoothScroll } from "@/components/shared/SmoothScroll";
 import { Navbar } from "@/components/layout/Navbar";
+import { getContent } from "@/lib/content";
 
 // Display face: Anton, compressed to 63% in CSS (see reference/SPEC.md §1.2).
 const anton = Anton({
@@ -41,7 +43,9 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const { posters, models } = await getContent();
+  const hide = [...(posters.length ? [] : ["design" as const]), ...(models.length ? [] : ["models" as const])];
   return (
     <html lang="en" className={`${anton.variable} ${interTight.variable}`}>
       <body>
@@ -52,9 +56,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <SmoothScroll>
-          <Navbar />
+          <Navbar hide={hide} />
           {/* The home page ends on the CTA, as the reel does, so there is no footer. */}
           <main id="main">{children}</main>
+          <ContactDock />
         </SmoothScroll>
       </body>
     </html>

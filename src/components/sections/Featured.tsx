@@ -2,7 +2,7 @@
 
 import { motion, useTransform } from "framer-motion";
 import { site } from "@/data/site";
-import { featuredReels } from "@/data/reels";
+import type { VideoItem } from "@/data/types";
 import { GradientHeading } from "@/components/shared/GradientHeading";
 import { ReelRing } from "@/components/shared/ReelRing";
 import { crossfade, sweep, useArrived, useFilm, useInRange } from "@/components/shared/Film";
@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
  * Leaving: pushed down and faded as REELS drops in (12.75–13.5 s).
  */
 
-export function Featured() {
+export function Featured({ videos }: { videos: VideoItem[] }) {
   const { progress, reducedMotion, openVideo } = useFilm();
   const titleArrived = useArrived(STOP.featured);
   const ringOnScreen = useInRange(STOP.hero, STOP.reels);
@@ -39,7 +39,7 @@ export function Featured() {
     <motion.section
       aria-labelledby="featured-title"
       data-stop={STOP.featured}
-      className="absolute inset-0"
+      className="absolute inset-0 will-change-transform"
       style={{ y, opacity }}
     >
       <motion.div className="absolute inset-0" style={{ y: camera }}>
@@ -61,7 +61,7 @@ export function Featured() {
           </GradientHeading>
         </div>
 
-        <ReelRing videos={featuredReels} running={ringOnScreen} onOpen={openVideo} />
+        <ReelRing videos={videos} running={ringOnScreen} onOpen={openVideo} />
       </motion.div>
     </motion.section>
   );

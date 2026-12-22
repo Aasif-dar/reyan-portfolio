@@ -1,5 +1,5 @@
-import { commercials } from "@/data/commercials";
-import { reels } from "@/data/reels";
+import { getContent } from "@/lib/content";
+import type { VideoSource } from "@/data/types";
 
 /**
  * GET /api/video/:id streams one of Reyan's videos from Google Drive.
@@ -9,21 +9,26 @@ import { reels } from "@/data/reels";
  * passes it on. Byte ranges are forwarded both ways, so playback starts before
  * the whole file has arrived and seeking works.
  *
- * Only the Drive ids listed in src/data can be requested: this is not an open
- * proxy. To move a video to a proper video host later, change its source in
- * src/data; nothing here needs to change.
+ * Only the Drive ids of videos on the site (managed at /admin) can be
+ * requested: this is not an open proxy.
  */
 
-const DRIVE_IDS = new Set(
-  [...reels, ...commercials].flatMap((video) => (video.source.kind === "drive" ? [video.source.id] : [])),
-);
+async function driveIds() {
+  const { reels, commercials, models } = await getContent();
+  const sources: (VideoSource | undefined)[] = [
+    ...reels.map((v) => v.source),
+    ...commercials.map((v) => v.source),
+    ...models.map((m) => m.turntable),
+  ];
+  return new Set(sources.flatMap((s) => (s?.kind === "drive" ? [s.id] : [])));
+}
 
 /** Upstream headers the browser needs for range playback. */
 const FORWARDED = ["content-type", "content-length", "content-range", "last-modified", "etag"];
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!DRIVE_IDS.has(id)) return new Response("Not found", { status: 404 });
+  if (!(await driveIds()).has(id)) return new Response("Not found", { status: 404 });
 
   const range = request.headers.get("range");
   let upstream: Response;

@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Portrait phones and tablets: the film fills the screen instead of a letterboxed 16:9 strip. */
+@custom-variant tall (@media (max-aspect-ratio: 4/5));
 
 /*
  * ─────────────────────────────────────────────────────────────────────────────
@@ -223,6 +225,9 @@
   --z-skip: 1000;
 
   --nav-height: 3.5rem;
+
+  /* Film size unit: 1% of the 16:9 frame height; .film-stage sets it from the width on tall screens. */
+  --h: 1cqh;
 }
 
 /* ── Stage: every section reproduces one 16:9 reel frame ─────────────────── */
@@ -242,6 +247,28 @@
   width: min(100%, calc(100svh * 16 / 9));
   aspect-ratio: 16 / 9;
   container: stage / size;
+}
+
+/*
+ * The scroll film on tall screens: the frame is the whole screen, sizes follow
+ * its width (--h) and each scene places its parts with tall: classes.
+ */
+@utility film-stage {
+  @media (max-aspect-ratio: 4/5) {
+    width: 100%;
+    height: 100svh;
+    aspect-ratio: auto;
+    --h: 1.1cqw;
+    /* Display sizes keep the width the words have on the 16:9 frame (cqh × 0.5625). */
+    --fs-portfolio: 40.2cqw;
+    --fs-designs: 29.7cqw;
+    --fs-reels-title: 19cqw;
+    --fs-commercial-title: 15cqw;
+    --fs-name: 19cqw;
+    --fs-role: 9.5cqw;
+    --fs-greeting: 6.4cqw;
+    --fs-skill: 4.6cqw;
+  }
 }
 
 /*
@@ -282,11 +309,11 @@
   z-index: -1;
   left: 50%;
   top: 50%;
-  width: 112.5cqh;
+  width: calc(112.5 * var(--h));
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 9999px;
-  border: 0.2cqh solid var(--color-ref-disc-rim);
+  border: calc(0.2 * var(--h)) solid var(--color-ref-disc-rim);
   background: var(--gradient-disc);
   pointer-events: none;
 }
@@ -352,7 +379,7 @@
 
 /* Thin light rim along letter edges */
 @utility ink-bevel {
-  -webkit-text-stroke: 0.15cqh rgb(190 255 235 / 0.4);
+  -webkit-text-stroke: calc(0.15 * var(--h)) rgb(190 255 235 / 0.4);
 }
 
 /* The reel's body copy: Inter Tight set tight, cap-height box (SPEC §1.2) */

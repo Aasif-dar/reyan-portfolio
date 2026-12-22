@@ -1,120 +1,143 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { Client } from "@/data/types";
 import { cn } from "@/lib/utils";
 
 /*
  * "Flick Cards" deck (after the GIF Reyan sent): a fanned stack of cards on a
- * black stage. The front card tilts slightly with its index, and flicking —
- * drag, a click, or the keyboard — sends it spinning off the top while the
- * next card straightens up. A counter ("01 / 11") tracks the cycle. Cards are
- * the clients from the CV, names only, no logos.
+ * black stage. The front card sits straight; flicking it — drag, a click, the
+ * arrow keys or the buttons — sends it to the back while the next one
+ * straightens up. Counters ("01 / 11", "1/11") track the cycle. Each card
+ * puts the client's logo centre stage (initials until one is uploaded in
+ * /admin), with the industry, name and what was made for them.
  */
 
-/** Card backs rotate alternately, like the fanned deck in the GIF. */
+/** Rotation (deg) and sideways offset (% of the card) for the cards behind the front one. */
 const FAN: [number, number][] = [
-  [-7, -4],
-  [6, 4],
-  [-5, 6],
-  [5, -6],
-  [-4, 5],
+  [0, 0],
+  [-6, -4],
+  [5, 4],
+  [-4, 6],
+  [4, -6],
 ];
+/** Only the front few cards are drawn; the rest wait hidden at the back. */
+const VISIBLE = FAN.length;
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const pad = (n: number) => String(n).padStart(2, "0");
+/** "Jamkash Vehicleades" → "JV": stands in until a logo is uploaded. */
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
 
-export function ClientsDeck({ clients }: { clients: string[] }) {
+export function ClientsDeck({ clients }: { clients: Client[] }) {
   const [index, setIndex] = useState(0);
   const reducedMotion = useReducedMotion();
   const total = clients.length;
-  const active = clients.length ? ((index % total) + total) % total : 0;
+  if (!total) return null;
+  const active = ((index % total) + total) % total;
 
   const flick = (step: number) => {
-    if (total < 2) return;
-    setIndex((value) => value + step);
+    if (total > 1) setIndex((value) => value + step);
   };
 
   return (
     <div>
-      <div className="relative mx-auto aspect-4/3 w-full max-w-[56rem] sm:aspect-16/10">
+      <div className="relative mx-auto aspect-4/5 w-full max-w-[56rem] sm:aspect-16/10">
         <span
           aria-hidden
-          className="absolute top-0 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium tracking-[0.14em] text-white/80 tabular-nums"
+          className="absolute top-0 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium tracking-[0.14em] text-white/80 tabular-nums"
         >
-          {/* h-4 placeholder keeps the counter from shifting height */}
-          <span className="sr-only">Client {active + 1} of {total}: </span>
-          <span aria-hidden="true">
-            {String(active + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
-          </span>
+          {pad(active + 1)} / {pad(total)}
         </span>
 
         <div className="absolute inset-x-0 inset-y-[10%] px-2 sm:inset-y-[14%] sm:px-10">
           {clients.map((client, i) => {
-            const offset = ((i - active) % total + total) % total;
+            const offset = (((i - active) % total) + total) % total;
             const isFront = offset === 0;
-            const [rotate, x] = FAN[offset % FAN.length];
+            const shown = offset < VISIBLE;
+            const [rotate, x] = FAN[Math.min(offset, VISIBLE - 1)];
             return (
               <motion.button
-                key={client}
+                key={client.id}
                 type="button"
-                aria-label={isFront ? `${client}. Flick to the next client` : undefined}
+                aria-label={isFront ? `${client.name}. Next client` : undefined}
                 aria-hidden={!isFront || undefined}
                 tabIndex={isFront ? 0 : -1}
                 drag={isFront && !reducedMotion ? "x" : false}
                 dragConstraints={{ left: 0, right: 0 }}
                 dragElastic={0.55}
                 onDragEnd={(_, info) => {
-                  if (info.offset.x > 70 || info.velocity.x > 500) flick(1);
-                  else if (info.offset.x < -70 || info.velocity.x < -500) flick(-1);
+                  if (info.offset.x < -70 || info.velocity.x < -500) flick(1);
+                  else if (info.offset.x > 70 || info.velocity.x > 500) flick(-1);
                 }}
                 onClick={isFront ? () => flick(1) : undefined}
-                onKeyDown={isFront ? (e) => {
-                  if (e.key === "ArrowRight") flick(1);
-                  else if (e.key === "ArrowLeft") flick(-1);
-                } : undefined}
+                onKeyDown={
+                  isFront
+                    ? (e) => {
+                        if (e.key === "ArrowRight") flick(1);
+                        else if (e.key === "ArrowLeft") flick(-1);
+                      }
+                    : undefined
+                }
                 initial={false}
                 animate={{
-                  x: isFront ? 0 : `${x * 0.3}%`,
-                  y: isFront ? 0 : offset * 4,
-                  rotate: isFront ? 0 : rotate,
-                  scale: 1 - Math.min(offset, 4) * 0.045,
-                  opacity: isFront ? 1 : Math.max(0, 1 - offset * 0.22),
-                  zIndex: total - offset,
+                  x: `${x}%`,
+                  y: shown ? offset * 6 : VISIBLE * 6,
+                  rotate,
+                  scale: 1 - Math.min(offset, VISIBLE) * 0.04,
+                  opacity: shown ? 1 - offset * 0.16 : 0,
                 }}
-                transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 26 }}
+                transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 28 }}
+                style={{ zIndex: total - offset }}
                 className={cn(
-                  "absolute inset-0 flex flex-col justify-end overflow-hidden rounded-xl border border-white/10 p-6 text-left shadow-[0_2.5rem_5rem_rgba(0,0,0,0.55)] focus-visible:ring-2 focus-visible:ring-mint focus-visible:outline-none sm:p-10",
+                  "absolute inset-0 flex touch-pan-y flex-col overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(70%_60%_at_50%_42%,rgb(20_217_151/0.13),transparent_70%),linear-gradient(165deg,#151b19_0%,#0b0f0e_55%,#070908_100%)] p-5 text-left shadow-[0_2.5rem_5rem_-1rem_rgb(0_0_0/0.7),inset_0_1px_0_rgb(255_255_255/0.08)] focus-visible:ring-2 focus-visible:ring-mint focus-visible:outline-none sm:p-8",
                   isFront ? "cursor-grab active:cursor-grabbing" : "pointer-events-none",
+                  !shown && "invisible",
                 )}
-                style={{
-                  background:
-                    offset % 2
-                      ? "linear-gradient(160deg,#121a18 0%,#09553e 135%)"
-                      : "linear-gradient(160deg,#1b2422 0%,#03301f 135%)",
-                }}
               >
-                <span
-                  aria-hidden
-                  className={cn(
-                    "pointer-events-none absolute -top-10 -right-10 size-44 rounded-full blur-2xl",
-                    offset % 2 ? "bg-mint/16" : "bg-mint/10",
+                <span className="flex items-center justify-between gap-4 text-[0.7rem] font-medium tracking-[0.2em] uppercase">
+                  <span className="text-white/45 tabular-nums">Client {pad(i + 1)}</span>
+                  {client.industry && (
+                    <span className="rounded-full border border-mint/25 bg-mint/[0.06] px-3 py-1 text-mint">{client.industry}</span>
                   )}
-                />
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute -bottom-14 -left-10 size-40 rounded-full bg-mint/7 blur-3xl"
-                />
-                <span
-                  aria-hidden
-                  className="mb-auto font-display text-[clamp(2.5rem,6vw,4rem)] leading-none text-white/10 select-none"
-                >
-                  {String(i + 1).padStart(2, "0")}
                 </span>
-                <span className="font-display text-[clamp(2.25rem,5.5vw,4.5rem)] leading-[1.02] tracking-[0.01em] text-white uppercase">
-                  {client}
+
+                <span className="relative grid flex-1 place-items-center">
+                  {/* Soft floor light under the logo. */}
+                  <span aria-hidden className="absolute bottom-[16%] h-10 w-2/3 bg-[radial-gradient(closest-side,rgb(20_217_151/0.16),transparent)]" />
+                  {client.logo ? (
+                    <span className="relative h-[46%] max-h-36 w-[64%] max-w-md">
+                      <Image
+                        src={client.logo.src}
+                        alt={client.logo.alt || `${client.name} logo`}
+                        fill
+                        sizes="(min-width: 640px) 28rem, 64vw"
+                        className="object-contain"
+                      />
+                    </span>
+                  ) : (
+                    <span
+                      aria-hidden
+                      className="grid size-28 place-items-center rounded-full border border-white/15 bg-white/[0.03] font-display text-5xl text-white sm:size-36 sm:text-6xl"
+                    >
+                      {initials(client.name)}
+                    </span>
+                  )}
                 </span>
-                <span className="mt-4 text-xs font-medium tracking-[0.18em] text-white/50 uppercase">
-                  Video editing for {client}
+
+                <span className="block border-t border-white/10 pt-4 sm:pt-6">
+                  <span className="block font-display text-[clamp(1.6rem,3.6vw,2.75rem)] leading-none text-white uppercase">
+                    {client.name}
+                  </span>
+                  <span className="mt-2 block text-sm text-white/55">{client.work || "Video editing"}</span>
                 </span>
               </motion.button>
             );
@@ -123,7 +146,7 @@ export function ClientsDeck({ clients }: { clients: string[] }) {
 
         <span
           aria-hidden
-          className="absolute right-0 bottom-0 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium tracking-[0.14em] text-white/70 tabular-nums sm:right-2"
+          className="absolute right-0 bottom-0 rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium tracking-[0.14em] text-white/70 tabular-nums sm:right-2"
         >
           {active + 1}/{total}
         </span>
@@ -134,28 +157,23 @@ export function ClientsDeck({ clients }: { clients: string[] }) {
           type="button"
           aria-label="Previous client"
           onClick={() => flick(-1)}
-          className="min-h-11 min-w-11 rounded-full border border-white/15 text-white/70 transition-colors hover:border-mint hover:text-mint focus-visible:ring-2 focus-visible:ring-mint focus-visible:outline-none"
+          className="grid size-11 cursor-pointer place-items-center rounded-full border border-white/15 text-white/70 transition-colors duration-(--dur-hover) hover:border-mint hover:text-mint focus-visible:ring-2 focus-visible:ring-mint focus-visible:outline-none"
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="mx-auto size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="m15 18-6-6 6-6" />
-          </svg>
+          <ChevronLeft aria-hidden className="size-5" />
         </button>
-        <span aria-live="polite" className="min-w-28 text-center text-sm text-white/70">
-          <span className="sr-only">Now showing </span>
-          {clients[active]}
-        </span>
+        <p aria-live="polite" className="min-w-40 text-center text-sm text-white/70">
+          <span className="sr-only">Client {active + 1} of {total}: </span>
+          {clients[active].name}
+        </p>
         <button
           type="button"
           aria-label="Next client"
           onClick={() => flick(1)}
-          className="min-h-11 min-w-11 rounded-full border border-white/15 text-white/70 transition-colors hover:border-mint hover:text-mint focus-visible:ring-2 focus-visible:ring-mint focus-visible:outline-none"
+          className="grid size-11 cursor-pointer place-items-center rounded-full border border-white/15 text-white/70 transition-colors duration-(--dur-hover) hover:border-mint hover:text-mint focus-visible:ring-2 focus-visible:ring-mint focus-visible:outline-none"
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="mx-auto size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="m9 18 6-6-6-6" />
-          </svg>
+          <ChevronRight aria-hidden className="size-5" />
         </button>
       </div>
-      <p className="sr-only" aria-live="polite">Viewing client {active + 1} of {total}: {clients[active]}</p>
     </div>
   );
 }

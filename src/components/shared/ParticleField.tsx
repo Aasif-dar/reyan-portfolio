@@ -295,7 +295,7 @@ export function ParticleField({ shapes, morph, reducedMotion, className }: Parti
     if (!canvas || !ctx) return;
 
     const small = window.matchMedia("(max-width: 64rem)").matches;
-    const count = small ? 1500 : 2600;
+    const count = small ? 1000 : 1800;
     const list = shapesKey.split(",") as ParticleShape[];
     const sets = list.map((shape, index) => makeShape(shape, count, 1000 + index * 7919));
 
@@ -319,6 +319,8 @@ export function ParticleField({ shapes, morph, reducedMotion, className }: Parti
     const py = new Float32Array(count);
     const size = new Float32Array(count);
     const bucket = new Uint8Array(count);
+    const order = new Uint16Array(count);
+    const starts = new Uint16Array(BUCKETS + 1);
     const colours = Array.from({ length: BUCKETS }, (_, b) => {
       const a = 0.18 + (0.82 * (b + 1)) / BUCKETS;
       return `rgba(178, 255, 226, ${a.toFixed(3)})`;
@@ -328,7 +330,8 @@ export function ParticleField({ shapes, morph, reducedMotion, className }: Parti
     let height = 0;
     let dpr = 1;
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Soft glowing dots don't need full retina sharpness; 1.5× halves the pixels to blend at 2×.
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       canvas.width = Math.max(1, Math.round(width * dpr));
@@ -392,12 +395,19 @@ export function ParticleField({ shapes, morph, reducedMotion, className }: Parti
         size[i] = (glint[i] ? 2.6 : 0.8 + depth * 1.4) * dpr;
       }
 
+      // Group particles by brightness (counting sort), so each colour is set once.
+      starts.fill(0);
+      for (let i = 0; i < count; i++) starts[bucket[i] + 1]++;
+      for (let b = 0; b < BUCKETS; b++) starts[b + 1] += starts[b];
+      const next = starts.slice(0, BUCKETS);
+      for (let i = 0; i < count; i++) order[next[bucket[i]]++] = i;
+
       ctx.clearRect(0, 0, w, h);
       ctx.globalCompositeOperation = "lighter";
       for (let b = 0; b < BUCKETS; b++) {
         ctx.fillStyle = colours[b];
-        for (let i = 0; i < count; i++) {
-          if (bucket[i] !== b) continue;
+        for (let n = starts[b]; n < starts[b + 1]; n++) {
+          const i = order[n];
           const s = size[i];
           ctx.fillRect(px[i] - s / 2, py[i] - s / 2, s, s);
         }

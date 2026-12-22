@@ -9,7 +9,7 @@ export function posterSize(video: VideoItem, width: number) {
 
 /** The poster's source image: one supplied with the video, else the host's still. */
 export function posterSource(video: VideoItem, width = 720): string | null {
-  return video.poster?.src ?? hostPosterUrl(video.source, width);
+  return video.poster?.src ?? hostPosterUrl(video.source, width, video.aspect);
 }
 
 /**

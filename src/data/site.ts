@@ -1,4 +1,7 @@
 import type { ImageAsset, Placeholder } from "./types";
+import { social } from "./social";
+
+const instagram = social.find((link) => link.brand === "instagram");
 
 /**
  * Site-wide copy. The opening scenes follow the reel (reference/SPEC.md); the
@@ -6,7 +9,16 @@ import type { ImageAsset, Placeholder } from "./types";
  * replaced with Reyan's real details.
  */
 
-export type SectionId = "home" | "featured" | "reels" | "commercial" | "services" | "experience" | "contact";
+export type SectionId =
+  | "home"
+  | "featured"
+  | "reels"
+  | "commercial"
+  | "design"
+  | "models"
+  | "services"
+  | "experience"
+  | "contact";
 
 export type NavLink = { id: SectionId; label: string };
 
@@ -34,6 +46,8 @@ export type SiteConfig = {
     featured: { title: string };
     reels: { title: string; allLabel: string; pageIntro: string };
     commercial: { title: string; allLabel: string; pageIntro: string };
+    design: { title: string; intro: string };
+    models: { title: string; intro: string };
     services: { title: string; intro: string };
     experience: { title: string; intro: string };
   };
@@ -60,6 +74,8 @@ export const site: SiteConfig = {
     { id: "featured", label: "Featured" },
     { id: "reels", label: "Reels" },
     { id: "commercial", label: "Commercial" },
+    { id: "design", label: "Design" },
+    { id: "models", label: "3D" },
     { id: "services", label: "Services" },
     { id: "experience", label: "Experience" },
     { id: "contact", label: "Contact" },
@@ -71,11 +87,10 @@ export const site: SiteConfig = {
     role: "Video Editor",
     skills: ["Editing", "Motion", "Grading", "Sound"],
     photo: {
-      placeholder: true,
       src: "/images/hero-cutout.png",
       alt: "Reyan, black-and-white portrait",
-      width: 1000,
-      height: 1400,
+      width: 1240,
+      height: 1268,
     },
   },
   sections: {
@@ -89,6 +104,14 @@ export const site: SiteConfig = {
       title: "Commercial Editing",
       allLabel: "View all commercials",
       pageIntro: "Brand films, showreels and event edits. Tap any film to watch it with sound.",
+    },
+    design: {
+      title: "Graphic Design",
+      intro: "Posters and key visuals for brands and campaigns. Tap any poster to see it full size.",
+    },
+    models: {
+      title: "3D Modelling",
+      intro: "Models, scenes and renders built from scratch. Pick a piece to explore its renders.",
     },
     services: {
       title: "My Services",
@@ -106,11 +129,10 @@ export const site: SiteConfig = {
     titleRight: "To",
     line: "Upgrade Yourself",
     connector: "with",
-    handle: {
-      placeholder: true,
-      label: "@reyan",
-      href: "https://instagram.com/",
-    },
+    // Set NEXT_PUBLIC_INSTAGRAM in .env.local (see data/social.ts).
+    handle: instagram
+      ? { label: instagram.handle, href: instagram.href }
+      : { placeholder: true, label: "@reyan", href: "https://instagram.com/" },
     follow: "follow for more",
     photo: {
       placeholder: true,

@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { site } from "@/data/site";
+import { social } from "@/data/social";
+import { BrandIcon } from "@/components/shared/BrandIcon";
 import { GradientHeading } from "@/components/shared/GradientHeading";
 import { build, useReducedMotionPreference } from "@/components/shared/Film";
 import { EASE } from "@/lib/timeline";
@@ -136,6 +138,29 @@ function CtaFrame({ arrived, reducedMotion }: { arrived: boolean; reducedMotion:
         {cta.handle.label}
         <span className="sr-only"> on Instagram (opens in a new tab)</span>
       </motion.a>
+
+      {social.length > 0 && (
+        <motion.ul
+          aria-label="Contact Reyan"
+          className="absolute flex gap-[1.6cqh]"
+          style={{ left: "5.2%", top: "88.5%" }}
+          {...fade(3.1, 0.3)}
+        >
+          {social.map((link) => (
+            <li key={link.brand}>
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${link.label}: ${link.handle} (opens in a new tab)`}
+                className="grid size-[max(2.75rem,6.4cqh)] place-items-center rounded-full border border-white/20 text-white transition-colors duration-(--dur-hover) hover:border-mint hover:bg-mint hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
+              >
+                <BrandIcon brand={link.brand} className="size-[45%]" />
+              </a>
+            </li>
+          ))}
+        </motion.ul>
+      )}
 
       <p aria-hidden className="reel-text absolute text-(length:--fs-follow) font-medium tracking-[-0.04em] text-mint" style={{ left: "77.3%", top: "76.85%" }}>
         {followWords.map((word, index) => (

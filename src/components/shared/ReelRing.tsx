@@ -134,7 +134,7 @@ function Card({
   const angle = useTransform(rotation, (r) => wrap(index * STEP_DEG + r));
   const transform = useTransform(angle, (a) => {
     const x = RADIUS_CQH * Math.sin((a * Math.PI) / 180);
-    return `translateX(${x.toFixed(3)}cqh) scale(${scaleAt(a).toFixed(4)}) perspective(${PERSPECTIVE_CQH}cqh) rotateY(${a.toFixed(2)}deg)`;
+    return `translateX(calc(${x.toFixed(3)}*var(--h))) scale(${scaleAt(a).toFixed(4)}) perspective(calc(${PERSPECTIVE_CQH}*var(--h))) rotateY(${a.toFixed(2)}deg)`;
   });
   const zIndex = useTransform(angle, (a) => 200 - Math.round(Math.abs(a)));
   // Cards turning past the sides fade out behind the ring.
@@ -145,13 +145,13 @@ function Card({
   return (
     <motion.li
       className="absolute top-0 left-0 -translate-1/2"
-      style={{ width: `${CARD_W_CQH}cqh`, height: `${CARD_H_CQH}cqh`, transform, zIndex, opacity, pointerEvents }}
+      style={{ width: `calc(${CARD_W_CQH}*var(--h))`, height: `calc(${CARD_H_CQH}*var(--h))`, transform, zIndex, opacity, pointerEvents }}
     >
       <button
         type="button"
         onClick={() => onOpen(video)}
         onFocus={onFocus}
-        className="group relative block size-full overflow-hidden rounded-[2.6cqh] border-[0.35cqh] border-card-border bg-linear-160 from-card-glow to-black shadow-[0_0_1.7cqh_rgb(72_135_230/0.45)]"
+        className="group relative block size-full overflow-hidden rounded-[calc(2.6*var(--h))] border-[length:calc(0.35*var(--h))] border-card-border bg-linear-160 from-card-glow to-black shadow-[0_0_calc(1.7*var(--h))_rgb(72_135_230/0.45)]"
       >
         <span className="sr-only">Play {video.title}</span>
         {poster && (
@@ -166,7 +166,7 @@ function Card({
         {/* Title on hover or focus, over a soft shade. */}
         <span
           aria-hidden
-          className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/85 to-transparent px-[2cqh] pt-[8cqh] pb-[2cqh] text-left text-[2.6cqh] font-medium text-white opacity-0 transition-opacity duration-(--dur-hover) group-hover:opacity-100 group-focus-visible:opacity-100"
+          className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/85 to-transparent px-[calc(2*var(--h))] pt-[calc(8*var(--h))] pb-[calc(2*var(--h))] text-left text-[length:calc(2.6*var(--h))] font-medium text-white opacity-0 transition-opacity duration-(--dur-hover) group-hover:opacity-100 group-focus-visible:opacity-100"
         >
           {video.title}
         </span>

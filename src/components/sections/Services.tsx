@@ -92,7 +92,7 @@ export function Services() {
           <motion.ol
             aria-label="Services"
             style={{ x: rowX, y: rowY, opacity: intro }}
-            className="mt-5 flex gap-(--card-gap) lg:mt-10"
+            className="mt-5 flex gap-(--card-gap) will-change-transform lg:mt-10"
           >
             {services.map((service, index) => (
               <ServiceCard key={service.id} service={service} index={index} step={step} />
@@ -121,14 +121,14 @@ function ServiceCard({ service, index, step }: { service: Service; index: number
   return (
     <motion.li
       style={{ opacity, scale }}
-      className="relative h-(--card-h) w-(--card-w) shrink-0 origin-right"
+      className="relative h-(--card-h) w-(--card-w) shrink-0 origin-right will-change-[transform,opacity]"
     >
       <article className="relative flex size-full flex-col overflow-hidden rounded-[1.25rem] border border-white/8 bg-[linear-gradient(165deg,#0c1312,#050807_60%)] p-5 text-white">
         {/* Filled green when active */}
         <motion.div
           aria-hidden
           style={{ opacity: active }}
-          className="absolute inset-0 bg-[radial-gradient(90%_60%_at_100%_0%,rgb(76_255_196/0.24),transparent_70%),linear-gradient(170deg,#0e7d59,#09553e)]"
+          className="absolute inset-0 bg-[radial-gradient(90%_60%_at_100%_0%,rgb(76_255_196/0.24),transparent_70%),linear-gradient(170deg,#0e7d59,#09553e)] will-change-[opacity]"
         />
         {/* Dot screen fading into the bottom-right corner */}
         <div

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { site } from "@/data/site";
-import { commercials } from "@/data/commercials";
+import { arrangeCommercials, getContent } from "@/lib/content";
 import { GalleryPage } from "@/components/layout/GalleryPage";
 
 export const metadata: Metadata = {
@@ -9,12 +9,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/commercial" },
 };
 
-export default function CommercialPage() {
+export default async function CommercialPage() {
+  const { commercials } = await getContent();
   return (
     <GalleryPage
       title={site.sections.commercial.title}
       intro={site.sections.commercial.pageIntro}
-      videos={commercials}
+      videos={arrangeCommercials(commercials)}
       backHref="/#commercial"
       next={{ label: site.sections.reels.title, href: "/reels" }}
     />
