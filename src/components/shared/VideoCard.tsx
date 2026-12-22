@@ -93,7 +93,7 @@ export function VideoCard({ video, playing: wanted, onOpen, className, style }: 
       {/* Play cue: only on hover or keyboard focus, so the frame matches the reel at rest. */}
       <span
         aria-hidden
-        className="absolute top-1/2 left-1/2 grid size-[max(2.75rem,calc(9*var(--h)))] -translate-1/2 place-items-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur-sm transition-opacity duration-(--dur-hover) group-hover:opacity-100 group-focus-visible:opacity-100"
+        className="absolute top-1/2 left-1/2 grid size-[max(2.75rem,calc(9*var(--h)))] -translate-1/2 place-items-center rounded-full bg-black/70 text-white opacity-0 transition-opacity duration-(--dur-hover) group-hover:opacity-100 group-focus-visible:opacity-100"
       >
         <Play className="size-1/2 translate-x-[6%] fill-current" />
       </span>

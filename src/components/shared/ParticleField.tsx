@@ -295,7 +295,7 @@ export function ParticleField({ shapes, morph, reducedMotion, className }: Parti
     if (!canvas || !ctx) return;
 
     const small = window.matchMedia("(max-width: 64rem)").matches;
-    const count = small ? 1000 : 1800;
+    const count = small ? 700 : 1300;
     const list = shapesKey.split(",") as ParticleShape[];
     const sets = list.map((shape, index) => makeShape(shape, count, 1000 + index * 7919));
 
@@ -330,8 +330,8 @@ export function ParticleField({ shapes, morph, reducedMotion, className }: Parti
     let height = 0;
     let dpr = 1;
     const resize = () => {
-      // Soft glowing dots don't need full retina sharpness; 1.5× halves the pixels to blend at 2×.
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      // Soft glowing dots don't need retina sharpness: 1× keeps the canvas a quarter of the pixels at 2×.
+      dpr = 1;
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       canvas.width = Math.max(1, Math.round(width * dpr));
@@ -404,13 +404,17 @@ export function ParticleField({ shapes, morph, reducedMotion, className }: Parti
 
       ctx.clearRect(0, 0, w, h);
       ctx.globalCompositeOperation = "lighter";
+      // One path per brightness: 5 fills a frame instead of one per particle. Dots within a
+      // bucket no longer add up where they overlap; between buckets they still do.
       for (let b = 0; b < BUCKETS; b++) {
         ctx.fillStyle = colours[b];
+        ctx.beginPath();
         for (let n = starts[b]; n < starts[b + 1]; n++) {
           const i = order[n];
           const s = size[i];
-          ctx.fillRect(px[i] - s / 2, py[i] - s / 2, s, s);
+          ctx.rect(px[i] - s / 2, py[i] - s / 2, s, s);
         }
+        ctx.fill();
       }
       ctx.globalCompositeOperation = "source-over";
     };

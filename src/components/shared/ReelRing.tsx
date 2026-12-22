@@ -143,8 +143,9 @@ function Card({
   const poster = posterSource(video, 480);
 
   return (
+    // will-change: the scale changes every frame; without it Chrome re-rasterises all ten cards each frame.
     <motion.li
-      className="absolute top-0 left-0 -translate-1/2"
+      className="absolute top-0 left-0 -translate-1/2 will-change-transform"
       style={{ width: `calc(${CARD_W_CQH}*var(--h))`, height: `calc(${CARD_H_CQH}*var(--h))`, transform, zIndex, opacity, pointerEvents }}
     >
       <button
@@ -159,7 +160,9 @@ function Card({
             src={poster}
             alt=""
             fill
-            sizes="24vw"
+            // The ring is the next scene after the hero: load now, not as it scrolls in.
+            loading="eager"
+            sizes="(max-aspect-ratio: 4/5) 50vw, 24vw"
             className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
         )}

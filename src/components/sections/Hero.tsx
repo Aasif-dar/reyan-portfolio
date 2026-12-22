@@ -47,7 +47,8 @@ export function Hero() {
       arrived,
       reducedMotion,
       brighten ? { opacity: 0, filter: "brightness(0.3)" } : { opacity: 0 },
-      brighten ? { opacity: 1, filter: "brightness(1)" } : { opacity: 1 },
+      // Drop the filter once it lands: a filtered element is repainted as its own surface.
+      brighten ? { opacity: 1, filter: "brightness(1)", transitionEnd: { filter: "none" } } : { opacity: 1 },
       { delay, duration: brighten ? 1.25 : 0.5, ease: EASE.outCubic },
     );
 
@@ -189,6 +190,7 @@ function IntroWord({ text, play, reducedMotion }: { text: string; play: boolean;
                           "blur(0cqh) brightness(1.75)",
                           "blur(0cqh) brightness(1)",
                         ],
+                        transitionEnd: { filter: "none" },
                       }
                     : undefined
                 }
