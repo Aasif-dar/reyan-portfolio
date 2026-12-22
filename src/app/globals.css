@@ -198,7 +198,7 @@
   --fs-to: 48cqh; /* cap 41.7% H */
   /* Inter Tight (cap 0.728 em) */
   --fs-greeting: 8.4cqh;
-  --fs-skill: 6.2cqh; /* medium weight in the reel */
+  --fs-skill: 5.2cqh; /* medium weight; the reel had 6.2cqh for one-word skills */
   --fs-cta-line: 9cqh;
   --fs-cta-with: 8.5cqh;
   --fs-handle: 6cqh; /* medium weight */

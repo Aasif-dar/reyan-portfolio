@@ -85,7 +85,7 @@ export const site: SiteConfig = {
     greeting: "Hello i’m",
     displayName: "Reyan",
     role: "Video Editor",
-    skills: ["Editing", "Motion", "Grading", "Sound"],
+    skills: ["Editing", "Motion", "Graphic Design", "3D Modeling"],
     photo: {
       src: "/images/hero-cutout.png",
       alt: "Reyan, black-and-white portrait",

@@ -17,19 +17,22 @@ import { EASE, STOP, distanceToStops, leg } from "@/lib/timeline";
  * Leaving: pushed down out of the frame as FEATURED drops in (6.0–6.75 s).
  */
 
-/** Skills grid: two columns, baselines at 85.1% and 93.3% (cap tops 4.5% higher). */
+/**
+ * Skills under VIDEO EDITOR: the two short ones share the first row (the reel's
+ * columns), the two long ones get a row each. Cap tops, % of the frame.
+ */
 const SKILL_SLOTS = [
-  { left: "66.9%", top: "80.6%" },
-  { left: "79.8%", top: "80.6%" },
-  { left: "66.9%", top: "88.8%" },
-  { left: "79.8%", top: "88.8%" },
+  { left: "66.9%", top: "79.4%" },
+  { left: "79.8%", top: "79.4%" },
+  { left: "66.9%", top: "85.6%" },
+  { left: "66.9%", top: "91.8%" },
 ];
-/** Tall screens: the same grid under VIDEO EDITOR, below the photo's shoulders. */
+/** Tall screens: the same rows, raised clear of the Message button in the bottom corner. */
 const TALL_SKILL_SLOTS = [
-  "tall:left-[56%]! tall:top-[78%]!",
-  "tall:left-[77%]! tall:top-[78%]!",
-  "tall:left-[56%]! tall:top-[82.5%]!",
-  "tall:left-[77%]! tall:top-[82.5%]!",
+  "tall:left-[56%]! tall:top-[75.5%]!",
+  "tall:left-[77%]! tall:top-[75.5%]!",
+  "tall:left-[56%]! tall:top-[80%]!",
+  "tall:left-[56%]! tall:top-[84.5%]!",
 ];
 
 export function Hero() {
@@ -109,7 +112,7 @@ export function Hero() {
         </GradientHeading>
       </motion.div>
 
-      <motion.div aria-hidden className="absolute tall:left-[55.6%]! tall:top-[72.5%]!" style={{ left: "66.6%", top: "65.4%" }} {...fadeIn(3.5)}>
+      <motion.div aria-hidden className="absolute tall:left-[55.6%]! tall:top-[70%]!" style={{ left: "66.6%", top: "65.4%" }} {...fadeIn(3.5)}>
         <GradientHeading as="p" variant="hero-sm" squeeze={0.606} className="text-(length:--fs-role)">
           {hero.role}
         </GradientHeading>
