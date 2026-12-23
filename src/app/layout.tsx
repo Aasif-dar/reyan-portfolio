@@ -4,6 +4,7 @@ import "lenis/dist/lenis.css";
 import "./globals.css";
 import { site } from "@/data/site";
 import { ContactDock } from "@/components/shared/ContactDock";
+import { SiteCredit } from "@/components/shared/SiteCredit";
 import { SmoothScroll } from "@/components/shared/SmoothScroll";
 import { Navbar } from "@/components/layout/Navbar";
 import { getContent } from "@/lib/content";
@@ -57,8 +58,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <SmoothScroll>
           <Navbar hide={hide} />
-          {/* The home page ends on the CTA, as the reel does, so there is no footer. */}
+          {/* The home page ends on the CTA, as the reel does; only the slim credit line follows it. */}
           <main id="main">{children}</main>
+          <SiteCredit />
           <ContactDock />
         </SmoothScroll>
       </body>
