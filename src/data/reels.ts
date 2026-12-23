@@ -7,18 +7,17 @@ import type { VideoItem } from "./types";
  * - all of them are listed on /reels.
  * Reorder the list to change what appears where.
  *
- * Sources: unlisted YouTube Shorts (moving over as they're uploaded), and
- * Reyan's shared Drive folder for the rest
- * https://drive.google.com/drive/folders/1o4vTTDN-c7OMQp0yI1qv4QhrowbYXk84
- * Drive files must stay shared as "Anyone with the link"; the site streams
- * them through app/api/video. YouTube videos must be Unlisted, not Private.
+ * Sources: unlisted YouTube Shorts (they must be Unlisted, not Private) and
+ * MP4s on Cloudinary, re-encoded for the web (1080×1920, H.264, ≤5 Mbps).
+ * Not Google Drive: it stops serving a file after its daily download quota.
  */
 
-const drive = (id: string, title: string): VideoItem => ({
-  id: `reel-${id}`,
+/** `path`: the part after /video/upload/ in the Cloudinary link. */
+const cloudinary = (path: string, title: string): VideoItem => ({
+  id: `reel-${path.replace(/^.*\/|\.mp4$/g, "")}`,
   title,
   aspect: "9:16",
-  source: { kind: "drive", id },
+  source: { kind: "mp4", url: `https://res.cloudinary.com/fvenemvg/video/upload/${path}` },
 });
 
 const youtube = (id: string, title: string): VideoItem => ({
@@ -35,18 +34,18 @@ export const reels: VideoItem[] = [
   youtube("IXtWGSa_cek", "Chinar"),
   youtube("szJM36Si1Os", "Oasis Ascend, Digital Marketing Ad"),
   youtube("zJlv9qS9soU", "Dr Junaid, Liposuction"),
-  drive("1Odyr05MGbH_CR2qreqbrTM3EXLiSDbC-", "Fertigyn"),
-  drive("1Zl2klPJkKCUpJqUq5NzvmKIMdOu0m-y5", "Jamkash, Service on Wheels"),
-  drive("1dhGwA-xgoj4iLZ-Q6wd-pcFS1u229s4W", "Kangri"),
-  drive("1RHEAoMvxvU41isczAMPhR2y22UOnJTiz", "Mango AI Replies"),
-  drive("1SOQ3RVI1YMQh3T86ygvwu9fj7e9iISEb", "Mango Business Score"),
-  drive("12luUusV1_Fr-N152sJX_JBP0zg-S6lJo", "Mango Review Filtering"),
-  drive("1PlnWE_mY2mIsv_O1AqoRumKN7a3ggbbK", "Muneer Clocks"),
-  drive("1IiZ2qmwYUgev17I77IzT5dbAjhJWDTlK", "Oasis Ascend Website"),
-  drive("1WMal18_mZ1DCS90Jb01Vf1g9P3mLG0Md", "Perfect Vision"),
-  drive("1YJtWNVp6hOndUucMzNXOergs3ctg3eHW", "Trial Edit"),
-  drive("1TAIP_pMOFyD3JAItcZntQp3-F_9IjXLw", "Sika"),
-  drive("1oYYlY1fNCaUYghqllvwcyEC5vIJfKjKf", "Zuhoor"),
+  cloudinary("v1798003199/reyan-portfolio/reels/fertigyn.mp4", "Fertigyn"),
+  cloudinary("v1798003206/reyan-portfolio/reels/jamkash-service-on-wheels.mp4", "Jamkash, Service on Wheels"),
+  cloudinary("v1798003219/reyan-portfolio/reels/kangri.mp4", "Kangri"),
+  cloudinary("v1798003225/reyan-portfolio/reels/mango-ai-replies.mp4", "Mango AI Replies"),
+  cloudinary("v1798003231/reyan-portfolio/reels/mango-business-score.mp4", "Mango Business Score"),
+  cloudinary("v1798003236/reyan-portfolio/reels/mango-review-filtering.mp4", "Mango Review Filtering"),
+  cloudinary("v1798003253/reyan-portfolio/reels/muneer-clocks.mp4", "Muneer Clocks"),
+  cloudinary("v1798003262/reyan-portfolio/reels/oasis-ascend-website.mp4", "Oasis Ascend Website"),
+  cloudinary("v1798003270/reyan-portfolio/reels/perfect-vision.mp4", "Perfect Vision"),
+  cloudinary("v1798003288/reyan-portfolio/reels/trial-edit.mp4", "Trial Edit"),
+  cloudinary("v1798003326/reyan-portfolio/reels/sika.mp4", "Sika"),
+  cloudinary("v1798003343/reyan-portfolio/reels/zuhoor.mp4", "Zuhoor"),
 ];
 
 /** The 10 reels on the FEATURED ring. */

@@ -6,7 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useLenis } from "lenis/react";
 import { Play } from "lucide-react";
 import type { VideoItem } from "@/data/types";
-import { posterSource } from "@/lib/poster";
+import { isCloudinaryStill, posterSource } from "@/lib/poster";
 import { EASE } from "@/lib/timeline";
 import { cn, isFileSource, videoUrl } from "@/lib/utils";
 import { VideoModal } from "./VideoModal";
@@ -100,6 +100,7 @@ function GalleryCard({
           {poster && (
             <Image
               src={poster}
+              unoptimized={isCloudinaryStill(poster)}
               alt=""
               fill
               sizes={vertical ? "(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" : "(min-width: 768px) 50vw, 100vw"}

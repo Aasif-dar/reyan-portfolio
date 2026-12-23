@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { VideoItem } from "@/data/types";
-import { posterSource } from "@/lib/poster";
+import { isCloudinaryStill, posterSource } from "@/lib/poster";
 import { cn } from "@/lib/utils";
 
 type ViewAllCardProps = {
@@ -60,7 +60,7 @@ export function ViewAllCard({ href, label, more, previews, aspect, className, st
               )}
               style={{ "--o": offset, zIndex: 10 - Math.abs(Math.round(offset * 2)) } as CSSProperties}
             >
-              {poster && <Image src={poster} alt="" fill sizes="10vw" className="object-cover opacity-80" />}
+              {poster && <Image src={poster} unoptimized={isCloudinaryStill(poster)} alt="" fill sizes="10vw" className="object-cover opacity-80" />}
             </span>
           );
         })}

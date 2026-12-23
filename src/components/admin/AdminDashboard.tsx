@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import type { Content, VideoItem } from "@/data/types";
 import { deleteItem, logoutAction, moveItem, toggleFeatured } from "@/app/admin/actions";
-import { posterSource } from "@/lib/poster";
+import { isCloudinaryStill, posterSource } from "@/lib/poster";
 import { cn } from "@/lib/utils";
 import { ClientForm, ModelForm, PosterForm, VideoForm } from "./editors";
 import { focusRing, IconAction, inputClass } from "./ui";
@@ -434,7 +434,7 @@ function ItemList({
           <span className="hidden w-6 shrink-0 text-right text-xs text-white/30 tabular-nums sm:block">{i + 1}</span>
           <div className={cn("relative shrink-0 overflow-hidden rounded-md bg-white/5", SHAPES[shape], shape === "square" && "bg-white/[0.04] p-1.5")}>
             {row.thumb ? (
-              <Image src={row.thumb} alt="" fill sizes="96px" className={shape === "square" ? "object-contain p-1.5" : "object-cover"} />
+              <Image src={row.thumb} unoptimized={isCloudinaryStill(row.thumb)} alt="" fill sizes="96px" className={shape === "square" ? "object-contain p-1.5" : "object-cover"} />
             ) : (
               <ImageOff className="absolute inset-0 m-auto size-4 text-white/25" aria-hidden />
             )}

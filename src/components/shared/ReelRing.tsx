@@ -12,7 +12,7 @@ import {
 } from "framer-motion";
 import { Pause, Play } from "lucide-react";
 import type { VideoItem } from "@/data/types";
-import { posterSource } from "@/lib/poster";
+import { isCloudinaryStill, posterSource } from "@/lib/poster";
 import { EASE, STOP, clamp01, leg } from "@/lib/timeline";
 import { useFilm } from "./Film";
 
@@ -158,6 +158,7 @@ function Card({
         {poster && (
           <Image
             src={poster}
+            unoptimized={isCloudinaryStill(poster)}
             alt=""
             fill
             // The ring is the next scene after the hero: load now, not as it scrolls in.
